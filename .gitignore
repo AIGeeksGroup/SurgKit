@@ -1,0 +1,17 @@
+/runs/
+/paper/
+/AGENTS.md
+/slurm_jobs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.pt
+*.pth
+*.ckpt
+*.safetensors
