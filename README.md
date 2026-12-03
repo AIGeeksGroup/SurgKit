@@ -1,1 +1,1 @@
-<h1 align="center">SurgKit: A Toolbox for Surgical Robotics</h1>
+SCOUT: Task-Driven Robotic Ultrasound Scanning for Anatomical Target Localization
