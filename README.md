@@ -4,15 +4,11 @@ This repository accompanies the paper
 
 > **SCOUT: Task-Driven Robotic Ultrasound Scanning for Anatomical Target Localization**
 >
-> Guohao Huo<sup>1</sup>, Zeyu Zhang<sup>2*</sup>, Jia Li<sup>3</sup>, Hao Tang<sup>2†</sup>
->
-> <sup>1</sup> HKUST(GZ)  
-> <sup>2</sup> School of Computer Science, Peking University  
-> <sup>3</sup> Xuanwu Hospital of Capital Medical University
+> Guohao Huo, Zeyu Zhang<sup>*</sup>, Jia Li, Hao Tang†
 >
 > \*Project lead. † Corresponding author.
 >
-> ### [Paper](#) | [Website](https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html) | [Models](https://huggingface.co/AIGeeksGroup/SCOUT) | [Dataset](https://huggingface.co/datasets/AIGeeksGroup/SCOUT)
+> **[Paper](#) | [Website](https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html) | [Models](https://huggingface.co/AIGeeksGroup/SCOUT) | [Dataset](https://huggingface.co/datasets/AIGeeksGroup/SCOUT)**
 
 ![SCOUT and the simulated L4 target](docs/SCOUT-cover.jpg)
 
