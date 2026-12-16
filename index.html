@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>SurgKit · A Toolbox for Surgical Robotics</title>
+<meta name="description" content="SurgKit is a toolbox for surgical robotics: highlighted works, supported frameworks and supported simulators.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}
+:root{--navy:#081728;--ink:#10253c;--muted:#4c6174;--mint:#63ebce;--green:#006d64;--line:#d9e3e8;--cloud:#f2f6f8}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}a,button{touch-action:manipulation}a:focus-visible{outline:3px solid #ea9738;outline-offset:3px}
+.wrap{width:min(1200px,90%);margin:auto}h1,h2,h3,p{margin:0}
+h2{font-size:clamp(33px,3.45vw,52px);font-weight:610;letter-spacing:-.025em;line-height:1.15;margin:0}
+h3{font-size:19px;line-height:1.32;letter-spacing:-.02em;font-weight:620}
+p{color:var(--muted);font-size:17px}
+header,footer{background:var(--navy);color:white}
+nav,.row,.links,.brand{display:flex;align-items:center}nav,.row{justify-content:space-between;gap:16px}
+nav{height:76px;border-bottom:1px solid #ffffff23}
+.brand{font-size:22px;font-weight:730;letter-spacing:.04em;gap:11px}.brand svg{width:34px;height:34px}
+.links{gap:30px;font-size:15px;color:#e6eff8;font-weight:520}.links a{display:flex;align-items:center;gap:8px}.links svg{width:18px;height:18px}.links a:hover,.brand:hover,.textlink:hover{opacity:.83}
+/* full-screen home: dimmed background film, white title centred on top */
+header{position:relative;min-height:100vh;min-height:100svh;display:flex;overflow:hidden}
+header .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(#081728c7,#081728a3 42%,#081728d6 84%,#081728)}
+header>.wrap{position:relative;z-index:1;display:flex;flex-direction:column;margin:0 auto}
+.hero{flex:1;padding:40px 0 116px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1,.title{text-shadow:0 2px 26px #08172899}
+h1{margin:0 0 24px;font-size:clamp(72px,9.5vw,148px);line-height:.92;font-weight:675;letter-spacing:-.032em}
+.title{font-size:clamp(22px,2.33vw,36px);line-height:1.24;font-weight:430;letter-spacing:-.012em;color:#fff;text-wrap:balance}
+section{padding:84px 0}section.tint{background:var(--cloud)}
+.head{text-align:center;margin-bottom:40px}.head p{max-width:640px;margin:0 auto}
+/* our toolkits: looping 3D robot scene on the left, what the toolbox does on the right */
+.toolkits{background:var(--navy);color:#fff;padding:64px 0 92px}
+.kit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4.4vw,64px);align-items:center}
+.art{aspect-ratio:128/118}
+.art video{display:block;width:100%;height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.lead{margin-top:16px;max-width:520px;font-size:18px;color:#c9d8e4}
+.feats{list-style:none;margin:28px 0 0;padding:0}
+.feats li{position:relative;padding:15px 0 15px 28px;border-top:1px solid #ffffff1f}
+.feats li::before{content:"";position:absolute;left:2px;top:22px;width:9px;height:9px;border:2px solid var(--mint);border-radius:50%}
+.feats h3{font-size:17.5px}.feats p{margin-top:3px;font-size:15px;line-height:1.5;color:#b1c7d7}
+/* cards: a centred row that wraps, so one or two cards sit in the middle */
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px #0817281f;border-color:#b9cbd5}
+.cards.three .card{flex:0 0 calc((100% - 56px)/3)}
+.cards.four .card{flex:0 0 calc((100% - 84px)/4)}
+.media{aspect-ratio:16/9;background:var(--navy);overflow:hidden}
+.media video,.media img{display:block;width:100%;height:100%;object-fit:cover}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body p{font-size:14.5px;line-height:1.5}
+.more{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--green)}
+.cards.four .body{padding:15px 16px 17px}.cards.four h3{font-size:17px}
+.partners{padding:54px 0 62px;border-bottom:1px solid var(--line)}.partners .head{margin-bottom:30px}.partners h2{font-size:clamp(21px,1.9vw,27px);letter-spacing:-.015em}
+/* partner logos: rows of equal cells; a row that is not full is centred */
+.logos{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px}
+.logos a{flex:none;display:flex;align-items:center;justify-content:center;width:calc((100% - 182px)/8 - .1px);height:84px;transition:opacity .18s ease}.logos a:hover{opacity:.8}
+.logos img{display:block;height:74px;width:auto;max-width:100%;object-fit:contain}.logos img.word{height:54px}.logos img.text{height:48px}.logos img.mark{height:40px}.logos img.wide{height:34px}
+@media(max-width:999px){.logos a{width:calc((100% - 78px)/4 - .1px)}}
+footer .row{padding:40px 0}footer p{font-size:14px;color:#b1c7d7}footer .textlink{color:var(--mint);white-space:nowrap}
+@media(max-width:860px){.kit{grid-template-columns:1fr;gap:18px}.art{width:min(100%,540px);margin:0 auto}}
+@media(max-width:1000px){.cards.four .card{flex-basis:calc((100% - 28px)/2)}.cards.three .card{flex-basis:calc((100% - 28px)/2)}.links{gap:19px}}
+@media(max-width:610px){nav{height:64px}.brand{font-size:19px;gap:6px}.brand svg{width:28px}.links{font-size:14px;gap:18px}.logos{gap:22px 16px}.logos a{width:calc((100% - 32px)/3);height:62px}.logos img{height:56px}.logos img.word{height:40px}.logos img.text{height:36px}.logos img.mark{height:30px}.logos img.wide{height:28px}.hero{padding:24px 0 88px}section{padding:56px 0}.toolkits{padding:28px 0 60px}.lead{font-size:17px}.cards{gap:18px}.cards.three .card,.cards.four .card{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+<header id="top"><video class="bg" src="assets/hero.mp4" poster="assets/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video><div class="wrap">
+<nav><a class="brand" href="#top"><svg viewBox="0 0 40 40" fill="none" stroke="#63ebce" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="skm" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff" stroke="none"/><circle cx="20" cy="20" r="3.2" fill="#000" stroke="none"/><circle cx="12" cy="31" r="3.2" fill="#000" stroke="none"/></mask><g mask="url(#skm)" stroke-width="3.2"><path d="M27 9H17.5a5.5 5.5 0 0 0 0 11h5a5.5 5.5 0 0 1 0 11H12"/><path d="M27 9l5.6-3.1M27 9l5.6 3.1"/></g><g stroke-width="2.4"><circle cx="20" cy="20" r="3.2"/><circle cx="12" cy="31" r="3.2"/></g></svg>SurgKit</a>
+<div class="links"><a href="https://arxiv.org/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 17h7"/></svg>Paper</a><a href="https://github.com/AIGeeksGroup/SurgKit" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Code</a></div></nav>
+<div class="hero"><h1>SurgKit</h1><p class="title">A Toolbox for Surgical Robotics</p></div>
+</div></header>
+<main>
+<section id="toolkits" class="toolkits"><div class="wrap kit">
+<div class="art"><video src="assets/toolkit.mp4" poster="assets/toolkit.jpg" autoplay muted loop playsinline preload="metadata" aria-label="3D animation of a simulated surgical robot: two instrument arms and an endoscope arm working over a tissue pad"></video></div>
+<div class="copy"><h2>Our Toolkits</h2>
+<p class="lead">SurgKit brings simulation, robot learning and medical imaging together in one toolbox for surgical robotics research.</p>
+<ul class="feats">
+<li><h3>Simulation</h3><p>Set up and run surgical robot tasks in the supported simulators, from instrument manipulation to robotic ultrasound scanning.</p></li>
+<li><h3>Policy learning</h3><p>Train and evaluate robot policies with the supported frameworks, including vision-language-action models.</p></li>
+<li><h3>Anatomical perception</h3><p>Use medical imaging models to localize anatomical targets and guide the robot.</p></li>
+<li><h3>Evaluation</h3><p>Compare methods in simulation from the same starting poses and under the same budgets.</p></li>
+</ul></div>
+</div></section>
+
+<section id="partners" class="partners"><div class="wrap">
+<div class="head"><h2>Partners</h2></div>
+<div class="logos">
+<a href="https://bair.berkeley.edu/" target="_blank" rel="noopener"><img class="word" src="assets/partners/bair.svg" alt="Berkeley Artificial Intelligence Research (BAIR) Lab"></a>
+<a href="https://hms.harvard.edu/" target="_blank" rel="noopener"><img class="wide" src="assets/partners/hms.svg" alt="Harvard Medical School"></a>
+<a href="https://hst.mit.edu/" target="_blank" rel="noopener"><img class="word" src="assets/partners/hst.svg" alt="Harvard-MIT Health Sciences and Technology"></a>
+<a href="https://imes.mit.edu/" target="_blank" rel="noopener"><img src="assets/partners/imes.svg" alt="MIT Institute for Medical Engineering and Science"></a>
+<a href="https://med.stanford.edu/" target="_blank" rel="noopener"><img class="wide" src="assets/partners/stanfordmed.svg" alt="Stanford Medicine"></a>
+<a href="https://www.hopkinsmedicine.org/" target="_blank" rel="noopener"><img src="assets/partners/jhm.svg" alt="Johns Hopkins Medicine"></a>
+<a href="https://www.ucsf.edu/" target="_blank" rel="noopener"><img class="mark" src="assets/partners/ucsf.svg" alt="University of California, San Francisco"></a>
+<a href="https://www.mayoclinic.org/" target="_blank" rel="noopener"><img src="assets/partners/mayo.svg" alt="Mayo Clinic"></a>
+<a href="https://www.mdanderson.org/" target="_blank" rel="noopener"><img class="mark" src="assets/partners/mdanderson.svg" alt="The University of Texas MD Anderson Cancer Center"></a>
+<a href="https://www.nih.gov/" target="_blank" rel="noopener"><img class="mark" src="assets/partners/nih.svg" alt="National Institutes of Health"></a>
+<a href="https://www.pku.edu.cn/" target="_blank" rel="noopener"><img src="assets/partners/pku.svg" alt="Peking University"></a>
+<a href="https://www.zju.edu.cn/english/" target="_blank" rel="noopener"><img src="assets/partners/zju.svg" alt="Zhejiang University"></a>
+<a href="https://www.siat.ac.cn/" target="_blank" rel="noopener"><img src="assets/partners/siat.svg" alt="Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences"></a>
+<a href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener"><img src="assets/partners/hkustgz.svg" alt="The Hong Kong University of Science and Technology (Guangzhou)"></a>
+<a href="https://www.pumc.edu.cn/" target="_blank" rel="noopener"><img src="assets/partners/pumc.svg" alt="Chinese Academy of Medical Sciences &amp; Peking Union Medical College"></a>
+<a href="https://www.bjmu.edu.cn/" target="_blank" rel="noopener"><img src="assets/partners/pkuhsc.svg" alt="Peking University Health Science Center"></a>
+<a href="https://www.bjtth.org/" target="_blank" rel="noopener"><img src="assets/partners/tiantan.svg" alt="Beijing Tiantan Hospital, Capital Medical University"></a>
+<a href="https://www.xwhosp.com.cn/" target="_blank" rel="noopener"><img src="assets/partners/xuanwu.svg" alt="Xuanwu Hospital of Capital Medical University"></a>
+<a href="https://wcums.scu.edu.cn/" target="_blank" rel="noopener"><img src="assets/partners/wcmc.svg" alt="West China Medical Center of Sichuan University"></a>
+<a href="https://www.flinders.edu.au/fhmri" target="_blank" rel="noopener"><img src="assets/partners/fhmri.svg" alt="Flinders Health and Medical Research Institute"></a>
+<a href="https://sahmri.org.au/" target="_blank" rel="noopener"><img class="word" src="assets/partners/sahmri.svg" alt="South Australian Health and Medical Research Institute"></a>
+<a href="https://www.protontherapy.sahmri.org.au/" target="_blank" rel="noopener"><img class="text" src="assets/partners/bragg.svg" alt="Australian Bragg Centre for Proton Therapy and Research"></a>
+<a href="https://www.rah.sa.gov.au/" target="_blank" rel="noopener"><img class="word" src="assets/partners/rah.svg" alt="Royal Adelaide Hospital"></a>
+</div></div></section>
+
+<section id="works"><div class="wrap">
+<div class="head"><h2>Highlighted Works</h2></div>
+<div class="cards three">
+<a class="card" href="SCOUT/index.html"><div class="media"><video src="SCOUT/assets/film.mp4" poster="SCOUT/assets/cover.jpg" autoplay muted loop playsinline preload="metadata" aria-label="SCOUT teaser video"></video></div>
+<div class="body"><h3>SCOUT: Task-Driven Robotic Ultrasound Scanning for Anatomical Target Localization</h3><span class="more">View project →</span></div></a>
+</div></div></section>
+
+<section id="frameworks" class="tint"><div class="wrap">
+<div class="head"><h2>Supported Frameworks</h2></div>
+<div class="cards four">
+<a class="card" href="https://github.com/NVIDIA-Medtech/GR00T-H" target="_blank" rel="noopener"><div class="media"><img src="assets/groot-h.jpg" alt="GR00T-H logo" loading="lazy"></div>
+<div class="body"><h3>GR00T-H</h3><p>Vision-language-action model for surgical robot control.</p><span class="more">GitHub ↗</span></div></a>
+<a class="card" href="https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator" target="_blank" rel="noopener"><div class="media"><img src="assets/cosmos-h-surgical-simulator.jpg" alt="NVIDIA Cosmos header image" loading="lazy"></div>
+<div class="body"><h3>Cosmos-H-Surgical-Simulator</h3><p>Generates surgical video from robot kinematic actions.</p><span class="more">GitHub ↗</span></div></a>
+<a class="card" href="https://project-monai.github.io/" target="_blank" rel="noopener"><div class="media"><img src="assets/monai.jpg" alt="MONAI logo" loading="lazy"></div>
+<div class="body"><h3>MONAI</h3><p>The PyTorch-based framework for medical-imaging AI.</p><span class="more">Project page ↗</span></div></a>
+<a class="card" href="https://biomni.stanford.edu/" target="_blank" rel="noopener"><div class="media"><img src="assets/biomni.jpg" alt="Biomni logo" loading="lazy"></div>
+<div class="body"><h3>Biomni</h3><p>A general-purpose biomedical AI agent to automate biomedical research.</p><span class="more">Project page ↗</span></div></a>
+</div></div></section>
+
+<section id="simulators"><div class="wrap">
+<div class="head"><h2>Supported Simulators</h2></div>
+<div class="cards four">
+<a class="card" href="https://orbit-surgical.github.io/" target="_blank" rel="noopener"><div class="media"><img src="assets/orbit-surgical.jpg" alt="ORBIT-Surgical teaser: a surgical instrument next to a coin" loading="lazy"></div>
+<div class="body"><h3>ORBIT-Surgical</h3><p>An open-simulation framework for learning surgical augmented dexterity.</p><span class="more">Project page ↗</span></div></a>
+<a class="card" href="https://sonogym.github.io/" target="_blank" rel="noopener"><div class="media"><img src="assets/sonogym.jpg" alt="SonoGym: a robot arm scanning a phantom with an ultrasound probe" loading="lazy"></div>
+<div class="body"><h3>SonoGym</h3><p>High performance simulation for surgical tasks with robotic ultrasound.</p><span class="more">Project page ↗</span></div></a>
+<a class="card" href="https://isaac-for-healthcare.github.io/" target="_blank" rel="noopener"><div class="media"><img src="assets/isaac-for-healthcare.jpg" alt="Isaac for Healthcare: illustration of robots and medical equipment in a hospital" loading="lazy"></div>
+<div class="body"><h3>Isaac for Healthcare</h3><p>Build, simulate and deploy healthcare robotics applications.</p><span class="more">Project page ↗</span></div></a>
+<a class="card" href="https://github.com/med-air/SurRoL" target="_blank" rel="noopener"><div class="media"><img src="assets/surrol.jpg" alt="SurRoL: simulated da Vinci arms and endoscope over a tissue tray" loading="lazy"></div>
+<div class="body"><h3>SurRoL</h3><p>An open-source, RL-centered and dVRK-compatible platform for surgical robot learning.</p><span class="more">GitHub ↗</span></div></a>
+</div></div></section>
+</main>
+<footer><div class="wrap row"><div><div class="brand">SurgKit</div><p>A Toolbox for Surgical Robotics</p></div><a class="textlink" href="#top">Back to top ↑</a></div></footer>
+<script>if(matchMedia("(prefers-reduced-motion:reduce)").matches){document.querySelectorAll("header .bg,.art video").forEach(function(v){v.removeAttribute("autoplay");v.pause()})}</script>
+</html>
