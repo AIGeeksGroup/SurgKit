@@ -17,7 +17,7 @@
       <br>
       <sub><sup>*</sup>Project lead. <sup>†</sup>Corresponding author.</sub>
       <br><br>
-      <b><a href="#">Paper</a> | <a href="https://github.com/AIGeeksGroup/SurgKit/tree/SCOUT">Code</a> | <a href="https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html">Website</a> | <a href="https://huggingface.co/AIGeeksGroup/SCOUT">Models</a> | <a href="https://huggingface.co/datasets/AIGeeksGroup/SCOUT">Dataset</a></b>
+      <b><a href="https://arxiv.org/abs/2612.25719">Paper</a> | <a href="https://github.com/AIGeeksGroup/SurgKit/tree/SCOUT">Code</a> | <a href="https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html">Website</a> | <a href="https://huggingface.co/AIGeeksGroup/SCOUT">Models</a> | <a href="https://huggingface.co/datasets/AIGeeksGroup/SCOUT">Dataset</a></b>
     </td>
   </tr>
 </table>
