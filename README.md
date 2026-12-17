@@ -8,7 +8,7 @@ This repository accompanies the paper
 >
 > \*Project lead. † Corresponding author.
 >
-> **[Paper](#) | [Website](https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html) | [Models](https://huggingface.co/AIGeeksGroup/SCOUT) | [Dataset](https://huggingface.co/datasets/AIGeeksGroup/SCOUT)**
+> **[Paper](https://arxiv.org/abs/2612.25719) | [Website](https://aigeeksgroup.github.io/SurgKit/SCOUT/index.html) | [Models](https://huggingface.co/AIGeeksGroup/SCOUT) | [Dataset](https://huggingface.co/datasets/AIGeeksGroup/SCOUT)**
 
 ![SCOUT and the simulated L4 target](docs/SCOUT-cover.jpg)
 
