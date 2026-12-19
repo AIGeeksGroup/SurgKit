@@ -7,7 +7,7 @@
 #SBATCH --gres=gpu:h100:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=80G
-#SBATCH --time=02:00:00
+#SBATCH --time=03:00:00
 #SBATCH --job-name=maps_baseline
 #SBATCH --output=runs/%j/stdout.log
 #SBATCH --error=runs/%j/stderr.log

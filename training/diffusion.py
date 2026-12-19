@@ -2,7 +2,7 @@
 
 Faithful to Chi et al. (RSS 2023) and SonoGym's LeRobot Diffusion Policy configuration:
   - ResNet18 visual encoder with BatchNorm -> GroupNorm + SpatialSoftmax (32 keypoints/camera)
-  - Random crop during training / center crop at eval (90% spatial crop)
+  - Random crop during training / center crop at eval (90% spatial crop, zero GPU syncs)
   - Conditional 1D UNet (`down_dims=[512, 1024, 2048]`, `kernel_size=5`, `n_groups=8`, FiLM scale+bias)
   - Cosine (`squaredcos_cap_v2`) 100-step DDPM noise schedule (exact match to diffusers.DDPMScheduler)
   - MIN_MAX [-1, 1] state/action normalization baked into checkpoint for direct 4090 `sg6` evaluation
@@ -10,6 +10,7 @@ Faithful to Chi et al. (RSS 2023) and SonoGym's LeRobot Diffusion Policy configu
 from collections import deque
 from dataclasses import asdict, dataclass
 import math
+import random
 
 import torch
 import torch.nn as nn
@@ -159,7 +160,6 @@ class ConditionalUnet1D(nn.Module):
         )
 
     def forward(self, sample: torch.Tensor, timestep: torch.Tensor, global_cond: torch.Tensor) -> torch.Tensor:
-        # sample: (B, T, act_dim) -> (B, act_dim, T)
         x = sample.transpose(1, 2)
         cond = torch.cat([self.step_encoder(timestep), global_cond], dim=-1)
         skips = []
@@ -256,19 +256,20 @@ class DiffusionPolicy(nn.Module):
         ch = max(8, int(round(h * self.cfg.crop_ratio)))
         cw = max(8, int(round(w * self.cfg.crop_ratio)))
         if self.training:
-            top = int(torch.randint(0, h - ch + 1, (1,)).item())
-            left = int(torch.randint(0, w - cw + 1, (1,)).item())
+            top = random.randint(0, h - ch)
+            left = random.randint(0, w - cw)
         else:
             top = (h - ch) // 2
             left = (w - cw) // 2
         return x[:, :, top : top + ch, left : left + cw]
 
     def _encode_global_cond(self, state: torch.Tensor, images: dict[str, torch.Tensor]) -> torch.Tensor:
-        # state: (B, To, state_dim); images[cam]: (B, To, 3, H, W)
         bsz, to, _ = state.shape
         feats = [self._norm_state(state)]
         for cam in self.cfg.cameras:
             x = images[cam].reshape(bsz * to, *images[cam].shape[2:])
+            if x.dtype == torch.uint8:
+                x = x.float().div_(255.0)
             th, tw = self.cfg.cam_shapes[cam]
             if x.shape[-2] != th or x.shape[-1] != tw:
                 x = F.interpolate(x, size=(th, tw), mode="bilinear", align_corners=False)
@@ -276,12 +277,13 @@ class DiffusionPolicy(nn.Module):
             x = (x - self.img_mean) / self.img_std
             kp = self.pools[cam](self.backbone(x)).reshape(bsz, to, -1)
             feats.append(kp)
-        return torch.cat(feats, dim=-1).reshape(bsz, -1)  # (B, To * obs_feat_dim)
+        return torch.cat(feats, dim=-1).reshape(bsz, -1)
 
-    def compute_loss(self, batch: dict) -> tuple[torch.Tensor, dict[str, float]]:
-        state = batch["state"]  # (B, To, state_dim)
+    def forward(self, batch: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        """Forward returning `(loss, detached_gpu_metrics)` — zero `.item()` syncs, `torch.compile`-ready."""
+        state = batch["state"]
         images = {cam: batch[f"image.{cam}"] for cam in self.cfg.cameras}
-        actions = self._norm_action(batch["action"])  # (B, H, act_dim)
+        actions = self._norm_action(batch["action"])
         global_cond = self._encode_global_cond(state, images)
 
         bsz = actions.shape[0]
@@ -292,7 +294,10 @@ class DiffusionPolicy(nn.Module):
         noisy = s_a * actions + s_om * noise
         pred_noise = self.unet(noisy, t, global_cond)
         loss = F.mse_loss(pred_noise, noise)
-        return loss, {"loss": float(loss.item())}
+        return loss, {"loss": loss.detach()}
+
+    def compute_loss(self, batch: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        return self.forward(batch)
 
     @torch.inference_mode()
     def sample_actions(self, state: torch.Tensor, images: dict[str, torch.Tensor]) -> torch.Tensor:
@@ -316,7 +321,6 @@ class DiffusionPolicy(nn.Module):
                 t_prev = timesteps[idx + 1]
                 ab_prev = self.alphas_cumprod[t_prev]
                 if step_ratio == 1:
-                    # Standard DDPM posterior mean + variance
                     beta_t = self.betas[t_int]
                     alpha_t = self.alphas[t_int]
                     coef_x0 = (torch.sqrt(ab_prev) * beta_t) / (1.0 - ab_t)
@@ -325,7 +329,6 @@ class DiffusionPolicy(nn.Module):
                     var = ((1.0 - ab_prev) / (1.0 - ab_t)) * beta_t
                     x = mean + torch.sqrt(var.clamp_min(1e-20)) * torch.randn_like(x)
                 else:
-                    # Deterministic DDIM jump when num_inference_steps < num_train_timesteps
                     x = torch.sqrt(ab_prev) * x0 + torch.sqrt(1.0 - ab_prev) * eps
             else:
                 x = x0
@@ -339,7 +342,6 @@ class DiffusionPolicy(nn.Module):
 
     @torch.inference_mode()
     def select_action(self, state: torch.Tensor, images: dict[str, torch.Tensor], n_action_steps: int | None = None) -> torch.Tensor:
-        # Maintain rolling n_obs_steps history (pad first frame on reset)
         if not self._obs_states:
             for _ in range(self.cfg.n_obs_steps):
                 self._obs_states.append(state)
@@ -351,9 +353,9 @@ class DiffusionPolicy(nn.Module):
                 self._obs_images[cam].append(images[cam])
 
         if not self._action_queue:
-            st_seq = torch.stack(list(self._obs_states), dim=1)  # (B, To, state_dim)
+            st_seq = torch.stack(list(self._obs_states), dim=1)
             img_seq = {cam: torch.stack(list(self._obs_images[cam]), dim=1) for cam in self.cfg.cameras}
-            chunk = self.sample_actions(st_seq, img_seq)  # (B, H, act_dim), aligned with [t, t+1, ...]
+            chunk = self.sample_actions(st_seq, img_seq)
             k = n_action_steps or self.cfg.n_action_steps
             assert 1 <= k <= chunk.shape[1], f"n_action_steps={k} exceeds horizon={chunk.shape[1]}"
             for i in range(k):

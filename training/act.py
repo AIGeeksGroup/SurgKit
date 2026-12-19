@@ -1,12 +1,13 @@
 """Action Chunking with Transformers (ACT) — strict alignment with Zhao et al. (RSS 2023) / LeRobot ACTPolicy.
 
 Pure PyTorch + torchvision implementation matching SonoGym's `train_{guidance,surgery}_act_cfg.json`:
-  - ResNet18 visual backbone (ImageNet for guidance, scratch for surgery) + 2D sinusoidal pos emb
+  - ResNet18 visual backbone (ImageNet for guidance, scratch for surgery) + cached 2D sinusoidal pos emb
   - Faithful ACT Transformer Encoder/Decoder (pos_embed injected into Q & K at every layer; Decoder starts from zeros)
   - 4-layer CVAE encoder (`latent_dim=32`, `kl_weight=10.0`), 4-layer policy encoder, 1-layer policy decoder
   - Supports SonoGym single-modality setups cleanly:
-      * Task 1 (`guidance`): `cameras=["ultrasound"]`, `state_slice=None` (`state_dim=0`)
-      * Task 3 (`surgery`):  `cameras=["ultrasound"]`, `split_us_slices=5` (5x 50x37x3), `state_slice=(14, 21)` (7D task_state)
+      * Task 1 (`guidance`): `cameras=["ultrasound"]` (200x150), `state_slice=None` (`state_dim=0`)
+      * Task 3 (`surgery`):  `cameras=["ultrasound"]` (50x185 -> 5x 50x37 batched), `state_slice=(14, 21)` (7D task_state)
+  - Zero per-step GPU->CPU syncs; accepts either `uint8` [0,255] or `float` [0,1] image inputs.
   - Self-contained `.pt` checkpoints load directly on AutoDL 4090 `sg6` without `lerobot` or a policy server.
 """
 from collections import deque
@@ -42,7 +43,7 @@ class ACTConfig:
     use_vae: bool = True
     pretrained_backbone: bool = True
     state_slice: tuple[int, int] | None = None
-    split_us_slices: int = 1  # >1 splits horizontally tiled surgery ultrasound into N slices of (H//2, W//(2*N))
+    split_us_slices: int = 1  # >1 splits horizontally tiled ultrasound of shape (H, W) into N slices of (H, W//N)
     temporal_ensemble_coeff: float | None = None
 
 
@@ -155,6 +156,22 @@ class ACTPolicy(nn.Module):
         self.query_embed = nn.Embedding(cfg.chunk_size, d)
         self.action_head = nn.Linear(d, cfg.action_dim)
 
+        # Precompute fixed 1D VAE positional embedding as a buffer (avoids per-step recomputation)
+        vae_len = cfg.chunk_size + (2 if self.has_state else 1)
+        self.register_buffer("vae_pos_embed", _sinusoid_1d(vae_len, d, torch.device("cpu")), persistent=False)
+
+        # Precompute fixed 2D sinusoidal positional embeddings per camera feature map size
+        for cam in cfg.cameras:
+            th, tw = cfg.cam_shapes[cam]
+            if cam == "ultrasound" and cfg.split_us_slices > 1:
+                sh, sw = th, tw // cfg.split_us_slices
+                hf, wf = math.ceil(sh / 32), math.ceil(sw / 32)
+                pe = _sinusoid_2d(hf, wf, d, torch.device("cpu")).repeat(1, cfg.split_us_slices, 1)
+            else:
+                hf, wf = math.ceil(th / 32), math.ceil(tw / 32)
+                pe = _sinusoid_2d(hf, wf, d, torch.device("cpu"))
+            self.register_buffer(f"pos_2d_{cam}", pe, persistent=False)
+
         # Normalization buffers (constant zero dims clamped to std=1 to prevent NaN)
         if self.has_state:
             st_mean_all = torch.as_tensor(stats["state"]["mean"], dtype=torch.float32)
@@ -204,24 +221,27 @@ class ACTPolicy(nn.Module):
             x = images[cam]
             if x.ndim == 5:
                 x = x[:, -1]
+            if x.dtype == torch.uint8:
+                x = x.float().div_(255.0)
             th, tw = self.cfg.cam_shapes[cam]
             if x.shape[-2] != th or x.shape[-1] != tw:
                 x = F.interpolate(x, size=(th, tw), mode="bilinear", align_corners=False)
 
             if cam == "ultrasound" and self.cfg.split_us_slices > 1:
-                # Undo 2x upsample + horizontal tiling -> N slices of (H//2, W//(2*N)) matching SonoGym slice_0..4
                 n_sl = self.cfg.split_us_slices
-                x_half = F.interpolate(x, size=(th // 2, tw // 2), mode="bilinear", align_corners=False)
-                views = list(torch.chunk(x_half, n_sl, dim=-1))
-            else:
-                views = [x]
-
-            for v in views:
-                v = (v - self.img_mean) / self.img_std
-                feat = self.input_proj(self.backbone(v))  # (B, D, Hf, Wf)
+                # x is already (B, 3, th, tw) where tw = n_sl * slice_w (e.g. 50 x 185 -> 5x 50x37)
+                slices = torch.stack(torch.chunk(x, n_sl, dim=-1), dim=1)  # (B, n_sl, 3, hs, ws)
+                bsz, _, c, hs, ws = slices.shape
+                flat = (slices.reshape(bsz * n_sl, c, hs, ws) - self.img_mean) / self.img_std
+                feat = self.input_proj(self.backbone(flat))  # (B*n_sl, D, Hf, Wf)
                 _, d, hf, wf = feat.shape
+                feat = feat.reshape(bsz, n_sl, d, hf * wf).permute(0, 1, 3, 2).reshape(bsz, n_sl * hf * wf, d)
+                tokens.append(feat)
+            else:
+                v = (x - self.img_mean) / self.img_std
+                feat = self.input_proj(self.backbone(v))  # (B, D, Hf, Wf)
                 tokens.append(feat.flatten(2).transpose(1, 2))
-                poses.append(_sinusoid_2d(hf, wf, d, feat.device))
+            poses.append(getattr(self, f"pos_2d_{cam}"))
         return torch.cat(tokens, dim=1), torch.cat(poses, dim=1)
 
     def forward_model(
@@ -243,14 +263,13 @@ class ACTPolicy(nn.Module):
                 vae_parts.append(self.vae_state_proj(st_n).unsqueeze(1))
             vae_parts.append(self.vae_action_proj(ac_n))
             vae_x = torch.cat(vae_parts, dim=1)
-            vae_pos = _sinusoid_1d(vae_x.shape[1], self.cfg.dim_model, device)
             pad_mask = None
             if action_is_pad is not None:
                 n_prefix = 2 if self.has_state else 1
                 prefix_pad = torch.zeros((bsz, n_prefix), dtype=torch.bool, device=device)
                 pad_mask = torch.cat([prefix_pad, action_is_pad], dim=1)
             for layer in self.vae_layers:
-                vae_x = layer(vae_x, pos=vae_pos, key_padding_mask=pad_mask)
+                vae_x = layer(vae_x, pos=self.vae_pos_embed, key_padding_mask=pad_mask)
             mu, logvar = self.latent_proj(vae_x[:, 0]).chunk(2, dim=-1)
             std = torch.exp(0.5 * logvar)
             z = mu + std * torch.randn_like(std)
@@ -276,7 +295,8 @@ class ACTPolicy(nn.Module):
         pred_actions_n = self.action_head(tgt)  # (B, chunk_size, act_dim)
         return pred_actions_n, mu, logvar
 
-    def compute_loss(self, batch: dict) -> tuple[torch.Tensor, dict[str, float]]:
+    def forward(self, batch: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        """Forward returning `(loss, detached_gpu_metrics)` — zero `.item()` syncs, `torch.compile`-ready."""
         state = batch["state"][:, -1] if self.has_state else None
         images = {cam: batch[f"image.{cam}"] for cam in self.cfg.cameras}
         actions = batch["action"]
@@ -291,7 +311,10 @@ class ACTPolicy(nn.Module):
         else:
             kl = torch.zeros((), device=actions.device)
         loss = l1 + self.cfg.kl_weight * kl
-        return loss, {"loss": float(loss.item()), "l1": float(l1.item()), "kl": float(kl.item())}
+        return loss, {"loss": loss.detach(), "l1": l1.detach(), "kl": kl.detach()}
+
+    def compute_loss(self, batch: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        return self.forward(batch)
 
     def reset(self) -> None:
         self._action_queue.clear()
