@@ -90,6 +90,7 @@ class BaselineClosedLoopPolicy:
         port: int,
         timeout_ms: int,
         num_inference_steps: int | None,
+        temporal_ensemble_coeff: float | None,
         device: str,
     ):
         assert bool(ckpt) ^ bool(host), "Specify exactly one of --ckpt or --host"
@@ -98,12 +99,15 @@ class BaselineClosedLoopPolicy:
         self.action_space = action_space
         self.control_stride = control_stride
         self.exec_horizon = exec_horizon
+        self.temporal_ensemble_coeff = temporal_ensemble_coeff
         self._cur_action = None
 
         if ckpt:
             self.policy = _load_local_policy(policy_type, ckpt, device=device)
             if num_inference_steps is not None and hasattr(self.policy.cfg, "num_inference_steps"):
                 self.policy.cfg.num_inference_steps = num_inference_steps
+            if temporal_ensemble_coeff is not None and hasattr(self.policy.cfg, "temporal_ensemble_coeff"):
+                self.policy.cfg.temporal_ensemble_coeff = temporal_ensemble_coeff
             self.cameras = list(self.policy.cfg.cameras)
             self.client = None
         else:
@@ -148,6 +152,7 @@ def run_baseline_cli(policy_type: str):
     ap.add_argument("--action_space", choices=["delta", "eef_pose"], default="delta")
     ap.add_argument("--control_stride", type=int, default=2, help="60 Hz env steps per 30 Hz policy step")
     ap.add_argument("--exec_horizon", type=int, default=None, help="Override n_action_steps per chunk")
+    ap.add_argument("--temporal_ensemble_coeff", type=float, default=None, help="ACT only: exponential temporal ensembling k (e.g. 0.01)")
     ap.add_argument("--num_inference_steps", type=int, default=None, help="Diffusion only: override DDPM/DDIM steps")
     args = ap.parse_args()
     need_cameras = True
@@ -170,6 +175,7 @@ def run_baseline_cli(policy_type: str):
             port=args.port,
             timeout_ms=args.timeout_ms,
             num_inference_steps=args.num_inference_steps,
+            temporal_ensemble_coeff=args.temporal_ensemble_coeff,
             device=str(env.sim.device),
         ),
         method_name=policy_type,

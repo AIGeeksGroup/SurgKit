@@ -61,9 +61,9 @@ def main():
     g_rec = {300: [{"patient": "s0015", "pos_err_mm": 0.03, "rot_err_deg": 0.01}] * 10}
     g_sum = se.summarize_records("guidance", "mb_idt", se.P5, 10, 10000, g_rec)
     assert "0.03 ± 0.00 mm" in se.format_table_row("guidance", g_sum, 300)
-    s_rec = {600: [{"patient": "s0015", "side_err_mm": 0.04, "insert_err_mm": 0.01, "rot_err_deg": 0.32, "safe_ratio_pct": 100.0}] * 10}
+    s_rec = {420: [{"patient": "s0015", "side_err_mm": 0.07, "insert_err_mm": 0.20, "rot_err_deg": 0.74, "safe_ratio_pct": 100.0}] * 10}
     s_sum = se.summarize_records("surgery", "mb_idt", se.P5, 10, 10000, s_rec)
-    assert "100.0 ± 0.0 %" in se.format_table_row("surgery", s_sum, 600)
+    assert "100.0 ± 0.0 %" in se.format_table_row("surgery", s_sum, 420)
 
     print("ALL EVAL SELF-CHECKS PASSED")
 

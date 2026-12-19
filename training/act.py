@@ -199,6 +199,10 @@ class ACTPolicy(nn.Module):
         self.register_buffer("img_std", torch.tensor(IMAGENET_STD, dtype=torch.float32).view(1, 3, 1, 1))
 
         self._action_queue: deque[torch.Tensor] = deque()
+        self._ens_actions: torch.Tensor | None = None
+        self._ens_counts: torch.Tensor | None = None
+        self._ens_weights: torch.Tensor | None = None
+        self._ens_cumsum: torch.Tensor | None = None
 
     def _slice_state(self, s: torch.Tensor) -> torch.Tensor:
         if self.cfg.state_slice is not None and s.shape[-1] > self.cfg.state_dim:
@@ -318,11 +322,41 @@ class ACTPolicy(nn.Module):
 
     def reset(self) -> None:
         self._action_queue.clear()
+        self._ens_actions = None
+        self._ens_counts = None
 
     @torch.inference_mode()
     def select_action(
-        self, state: torch.Tensor | None, images: dict[str, torch.Tensor], n_action_steps: int | None = None
+        self,
+        state: torch.Tensor | None,
+        images: dict[str, torch.Tensor],
+        n_action_steps: int | None = None,
+        temporal_ensemble_coeff: float | None = None,
     ) -> torch.Tensor:
+        coeff = self.cfg.temporal_ensemble_coeff if temporal_ensemble_coeff is None else temporal_ensemble_coeff
+        if coeff is not None:
+            pred_n, _, _ = self.forward_model(state, images, actions=None)
+            chunk = self._unnorm_action(pred_n)  # (B, K, act_dim)
+            k_len = chunk.shape[1]
+            if self._ens_weights is None or self._ens_weights.device != chunk.device or len(self._ens_weights) != k_len:
+                self._ens_weights = torch.exp(-coeff * torch.arange(k_len, device=chunk.device, dtype=torch.float32))
+                self._ens_cumsum = torch.cumsum(self._ens_weights, dim=0)
+            if self._ens_actions is None:
+                self._ens_actions = chunk.clone()
+                self._ens_counts = torch.ones((k_len,), device=chunk.device, dtype=torch.long)
+            else:
+                cnt = self._ens_counts[:-1]
+                w_prev = self._ens_cumsum[cnt - 1].view(1, -1, 1)
+                w_new = self._ens_weights[cnt].view(1, -1, 1)
+                self._ens_actions[:, :-1] = (self._ens_actions[:, :-1] * w_prev + chunk[:, :-1] * w_new) / (w_prev + w_new)
+                self._ens_actions[:, -1] = chunk[:, -1]
+                self._ens_counts[:-1] = (cnt + 1).clamp(max=k_len)
+                self._ens_counts[-1] = 1
+            action = self._ens_actions[:, 0].clone()
+            self._ens_actions = torch.cat([self._ens_actions[:, 1:], torch.zeros_like(self._ens_actions[:, :1])], dim=1)
+            self._ens_counts = torch.cat([self._ens_counts[1:], torch.zeros_like(self._ens_counts[:1])], dim=0)
+            return action
+
         if not self._action_queue:
             pred_n, _, _ = self.forward_model(state, images, actions=None)
             chunk = self._unnorm_action(pred_n)  # (B, K, act_dim)

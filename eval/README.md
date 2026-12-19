@@ -8,7 +8,7 @@ Source scripts live in this repository (Git-tracked) and are synced to the AutoD
 
 - `sonogym_eval.py` — Shared evaluation runner enforcing one protocol across all methods:
   - Settings: `mb_idt` (`conv`, `P5`), `mb_odt` (`conv`, `s0010`), `lb_idt` (`net`, `P5`, 4 Pix2Pix models), `lb_odt` (`net`, `P5`, unseen 5th Pix2Pix model)
-  - 100 trials, `seed=10000`, 60 Hz horizon: `300` steps (Task 1) / `600` steps (Task 3)
+  - 100 trials, `seed=10000`, 60 Hz horizon: `300` steps (Task 1) / `420` steps (Task 3)
   - Identical `yaw_max=3.5` patch, `DEFAULT_US_GAIN`, and TPV/wrist camera mounts as `data_preprocessing/rollout_sim.py`
   - Exact Copy-EEF (`eef_pose` 7D base-frame target) → SonoGym 60 Hz action conversion + GR00T-compatible ZMQ client
 - `eval_expert.py` — Privileged SonoGym `ExpertGuidance` / `ExpertSurgery`
@@ -51,5 +51,5 @@ python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tm
 |---|---|---|---|
 | Table 1 `mb_idt` | `guidance` (300 steps) | Pos `0.03 ± 0.05` mm, Rot `0.01 ± 0.01` deg (`0.0326 ± 0.0466`, `0.0066 ± 0.0123`) | `0.03 ± 0.05`, `0.01 ± 0.01` |
 | Table 1 `mb_odt` | `guidance` (300 steps) | Pos `0.07 ± 0.05` mm, Rot `0.01 ± 0.02` deg (`0.0718 ± 0.0540`, `0.0149 ± 0.0186`) | `0.07 ± 0.05`, `0.01 ± 0.02` |
-| Table 2 `mb_idt` | `surgery` (600 steps) | Side `0.04 ± 0.12` mm, Insert `0.01 ± 0.03` mm, Rot `0.32 ± 0.24` deg, Safe `100.0 ± 0.0` % | `0.04 ± 0.12`, `0.01 ± 0.03`, `0.32 ± 0.24`, `100.0 ± 0.0` |
-| Table 2 `mb_odt` | `surgery` (600 steps) | Side `0.04 ± 0.02` mm, Insert `0.00 ± 0.00` mm, Rot `0.33 ± 0.20` deg, Safe `100.0 ± 0.0` % | — (Ref. uses `P5`) |
+| Table 2 `mb_idt` | `surgery` (420 steps) | Side `0.07 ± 0.14` mm, Insert `0.20 ± 1.26` mm, Rot `0.74 ± 0.47` deg, Safe `100.0 ± 0.0` % | `0.07 ± 0.14`, `0.20 ± 1.26`, `0.74 ± 0.47`, `100.0 ± 0.0` |
+| Table 2 `mb_odt` | `surgery` (420 steps) | Side `0.03 ± 0.04` mm, Insert `0.03 ± 0.26` mm, Rot `0.95 ± 0.28` deg, Safe `100.0 ± 0.0` % | — (Ref. uses `P5`) |

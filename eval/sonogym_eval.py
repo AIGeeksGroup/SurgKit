@@ -8,7 +8,7 @@ Enforces one identical evaluation protocol across all methods (Expert, ACT, Diff
       mb_odt: conv US, P1 (s0010)
       lb_idt: net US,  P5, 4 training Pix2Pix models (models/pix2pix_rand_down_up{,_2,_3,_4}.pth)
       lb_odt: net US,  P5, unseen 5th Pix2Pix model  (models/pix2pix_rand_down_up_5.pth)
-  - 100 trials, fixed seed=10000, 60 Hz steps: 300 (Task 1) / 600 (Task 3)
+  - 100 trials, fixed seed=10000, 60 Hz steps: 300 (Task 1) / 420 (Task 3)
   - Same `yaw_max=3.5` guidance patch, US gains, and fixed TPV/wrist cameras as `rollout_sim.py`
   - Exact Copy-EEF (30 Hz 7D `eef_pose` target) -> SonoGym 60 Hz action conversion
 """
@@ -47,7 +47,7 @@ DEFAULT_US_GAIN = {
     ("surgery", "net"): 8.0,
 }
 
-DEFAULT_STEPS = {"guidance": 300, "surgery": 600}
+DEFAULT_STEPS = {"guidance": 300, "surgery": 420}
 
 TASK_TEXT = {
     "guidance": "Navigate the ultrasound probe to the transverse L4 lumbar vertebra plane.",
@@ -60,7 +60,7 @@ def add_common_eval_args(ap: argparse.ArgumentParser) -> argparse.ArgumentParser
     ap.add_argument("--setting", choices=list(SETTINGS.keys()), required=True)
     ap.add_argument("--num_trials", type=int, default=100)
     ap.add_argument("--num_envs", type=int, default=20)
-    ap.add_argument("--max_steps", type=int, default=0, help="0 -> 300 (guidance) / 600 (surgery) at 60 Hz")
+    ap.add_argument("--max_steps", type=int, default=0, help="0 -> 300 (guidance) / 420 (surgery) at 60 Hz")
     ap.add_argument("--seed", type=int, default=10000)
     ap.add_argument("--us_gain", type=float, default=0.0, help="0 -> auto per (task, us_mode)")
     ap.add_argument("--cam_w", type=int, default=640)
@@ -440,7 +440,7 @@ def run_eval(
 
     primary_steps = args.max_steps or DEFAULT_STEPS[args.task]
     if checkpoints is None:
-        checkpoints = [primary_steps] if args.task == "guidance" else sorted({300, 420, primary_steps})
+        checkpoints = [primary_steps] if args.task == "guidance" else sorted({s for s in (300, 420, primary_steps) if s <= primary_steps})
     max_steps = max(checkpoints)
     us_gain = args.us_gain if args.us_gain > 0 else DEFAULT_US_GAIN[(args.task, us_mode)]
     _patch_yaml(patients, us_mode, us_models)

@@ -54,6 +54,12 @@ def main():
         ev_g.reset()
         a_g = ev_g.select_action(torch.zeros(2, 16), {"ultrasound": b_g["image.ultrasound"][:, -1].float() / 255.0})
         assert a_g.shape == (2, 3) and torch.isfinite(a_g).all()
+        # Verify temporal ensemble works cleanly past chunk_size=50 without index errors
+        ev_g.reset()
+        u_in = {"ultrasound": b_g["image.ultrasound"][:, -1].float() / 255.0}
+        for _ in range(55):
+            a_te = ev_g.select_action(None, u_in, temporal_ensemble_coeff=0.01)
+            assert a_te.shape == (2, 3) and torch.isfinite(a_te).all()
 
         # Task 3 surgery preset (50x185 pre-downsampled -> 5x 50x37 batched + 7D task_state [14:21])
         b_gen_s = GPUEpisodeBatcher(
