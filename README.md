@@ -57,3 +57,14 @@ print('open_h:', open_h.__file__)
 Expected: `torch: 2.7.1+cu128`, `flash_attn: 2.7.4.post1`, and `gr00t`/`open_h` resolved from `src/GR00T-H/`.
 
 > **Note:** If `torchcodec` reports missing FFmpeg libraries, install FFmpeg via `sudo apt-get install -y ffmpeg` or `conda install -y -c conda-forge ffmpeg`.
+
+## Data Preparation
+
+See [`data_preprocessing/README.md`](data_preprocessing/README.md) for the SonoGym rollout, LeRobot v2.1 conversion, and GR00T-H statistics generation pipeline.
+
+All recorded datasets are stored under `data_preprocessing/data/`:
+
+- Raw rollouts (synced from AutoDL): `data_preprocessing/data/raw/<dataset_name>/`
+- GR00T-H LeRobot v2.1 datasets (with `gt/` anatomical ground-truth sidecars): `data_preprocessing/data/lerobot/<dataset_name>/`
+  - Task 1 (Navigation, MB, `P5`): `data_preprocessing/data/lerobot/guidance_mb_p5/`
+  - Task 3 (Surgery, MB, `P5`): `data_preprocessing/data/lerobot/surgery_mb_p5/`

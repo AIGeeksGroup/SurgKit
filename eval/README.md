@@ -1,0 +1,55 @@
+# Closed-Loop Evaluation (`eval/`)
+
+Closed-loop evaluation scripts for SonoGym **Task 1 (Robotic Ultrasound Navigation)** and **Task 3 (Ultrasound-Guided Robotic Surgery)**, matching Tables 1 & 2 of `paper/MICCAI-2027-main.tex`.
+
+Source scripts live in this repository (Git-tracked) and are synced to the AutoDL RTX 4090 D server for execution inside Isaac Sim 6.2 + IsaacLab 3.0 (`sg6`).
+
+## Files
+
+- `sonogym_eval.py` — Shared evaluation runner enforcing one protocol across all methods:
+  - Settings: `mb_idt` (`conv`, `P5`), `mb_odt` (`conv`, `s0010`), `lb_idt` (`net`, `P5`, 4 Pix2Pix models), `lb_odt` (`net`, `P5`, unseen 5th Pix2Pix model)
+  - 100 trials, `seed=10000`, 60 Hz horizon: `300` steps (Task 1) / `600` steps (Task 3)
+  - Identical `yaw_max=3.5` patch, `DEFAULT_US_GAIN`, and TPV/wrist camera mounts as `data_preprocessing/rollout_sim.py`
+  - Exact Copy-EEF (`eef_pose` 7D base-frame target) → SonoGym 60 Hz action conversion + GR00T-compatible ZMQ client
+- `eval_expert.py` — Privileged SonoGym `ExpertGuidance` / `ExpertSurgery`
+- `eval_act.py` — ACT baseline (loads self-contained `.pt` from `training/train_act.py` directly in `sg6`, or optional `--host/--port`)
+- `eval_diffusion.py` — Diffusion Policy baseline (loads self-contained `.pt` from `training/train_diffusion.py` directly in `sg6`, or optional `--host/--port`)
+- `eval_gr00t.py` — GR00T-H VLA baseline via ZMQ `PolicyServer`
+- `eval_maps.py` — MAPS (Ours) via ZMQ `PolicyServer`
+- `check_eval.py` — Offline self-check for math, US formatting, ZMQ wire compatibility, and metric summaries
+
+## Sync & Run on AutoDL 4090
+
+```bash
+# 1. Sync eval/ and baseline model defs from hai to AutoDL 4090
+rsync -av -e 'ssh -p 34444' --exclude='__pycache__' eval/ \
+    root@connect.westb.seetacloud.com:/root/autodl-tmp/eval/
+rsync -av -e 'ssh -p 34444' training/act.py training/diffusion.py \
+    root@connect.westb.seetacloud.com:/root/autodl-tmp/training/
+
+# 2. On AutoDL 4090: activate sg6
+cd /root/autodl-tmp/eval && source /root/autodl-tmp/.autodl/work/env6.sh
+
+# Privileged Expert (headless, reproduces Tables 1 & 2 reference rows)
+python eval_expert.py --task guidance --setting mb_idt --out results/expert_guidance_mb_idt.json
+python eval_expert.py --task guidance --setting mb_odt --out results/expert_guidance_mb_odt.json
+python eval_expert.py --task surgery  --setting mb_idt --out results/expert_surgery_mb_idt.json
+python eval_expert.py --task surgery  --setting mb_odt --out results/expert_surgery_mb_odt.json
+
+# GR00T-H / MAPS (requires PolicyServer running on --port 5555, plus pyzmq + msgpack in sg6)
+python eval_gr00t.py --task guidance --setting mb_idt --port 5555 --out results/gr00t_guidance_mb_idt.json
+python eval_maps.py  --task surgery  --setting mb_idt --port 5555 --out results/maps_surgery_mb_idt.json
+
+# ACT / Diffusion (directly loads self-contained .pt from training/ inside sg6 — no server needed)
+python eval_act.py       --task guidance --setting mb_idt --ckpt /root/autodl-tmp/ckpts/act_guidance_mb_p5.pt       --out results/act_guidance_mb_idt.json
+python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tmp/ckpts/diffusion_surgery_mb_p5.pt --out results/diffusion_surgery_mb_idt.json
+```
+
+## Verified Expert Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
+
+| Table / Setting | Task | Metric Reproduction (`eval_expert.py`) | Paper Target (`MICCAI-2027-main.tex`) |
+|---|---|---|---|
+| Table 1 `mb_idt` | `guidance` (300 steps) | Pos `0.03 ± 0.05` mm, Rot `0.01 ± 0.01` deg (`0.0326 ± 0.0466`, `0.0066 ± 0.0123`) | `0.03 ± 0.05`, `0.01 ± 0.01` |
+| Table 1 `mb_odt` | `guidance` (300 steps) | Pos `0.07 ± 0.05` mm, Rot `0.01 ± 0.02` deg (`0.0718 ± 0.0540`, `0.0149 ± 0.0186`) | `0.07 ± 0.05`, `0.01 ± 0.02` |
+| Table 2 `mb_idt` | `surgery` (600 steps) | Side `0.04 ± 0.12` mm, Insert `0.01 ± 0.03` mm, Rot `0.32 ± 0.24` deg, Safe `100.0 ± 0.0` % | `0.04 ± 0.12`, `0.01 ± 0.03`, `0.32 ± 0.24`, `100.0 ± 0.0` |
+| Table 2 `mb_odt` | `surgery` (600 steps) | Side `0.04 ± 0.02` mm, Insert `0.00 ± 0.00` mm, Rot `0.33 ± 0.20` deg, Safe `100.0 ± 0.0` % | — (Ref. uses `P5`) |

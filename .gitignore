@@ -2,6 +2,8 @@
 /paper/
 /AGENTS.md
 /slurm_jobs/
+/data/
+/data_preprocessing/data/
 __pycache__/
 *.py[cod]
 *.egg-info/
