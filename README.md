@@ -68,3 +68,5 @@ All recorded datasets are stored under `data_preprocessing/data/`:
 - GR00T-H LeRobot v2.1 datasets (with `gt/` anatomical ground-truth sidecars): `data_preprocessing/data/lerobot/<dataset_name>/`
   - Task 1 (Navigation, MB, `P5`): `data_preprocessing/data/lerobot/guidance_mb_p5/`
   - Task 3 (Surgery, MB, `P5`): `data_preprocessing/data/lerobot/surgery_mb_p5/`
+  - Task 1 (Navigation, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/guidance_lb_p5/`
+  - Task 3 (Surgery, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/surgery_lb_p5/`
