@@ -70,3 +70,17 @@ All recorded datasets are stored under `data_preprocessing/data/`:
   - Task 3 (Surgery, MB, `P5`): `data_preprocessing/data/lerobot/surgery_mb_p5/`
   - Task 1 (Navigation, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/guidance_lb_p5/`
   - Task 3 (Surgery, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/surgery_lb_p5/`
+
+## Pretrained Baseline Checkpoints
+
+Official SonoGym-aligned **MB-P5** ACT and Diffusion Policy checkpoints (matching `paper/MICCAI-2027-main.tex` Tables 1 & 2) are published on GitHub Releases ([`v0.1-mb-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.1-mb-baselines)):
+
+```bash
+mkdir -p ckpts
+BASE=https://github.com/AIGeeksGroup/SurgKit/releases/download/v0.1-mb-baselines
+for f in act_guidance_mb_p5_250k.pt act_surgery_mb_p5_250k.pt diffusion_guidance_mb_p5_100k.pt diffusion_surgery_mb_p5_100k.pt; do
+    curl -fL "$BASE/$f" -o "ckpts/$f"
+done
+```
+
+See [`training/README.md`](training/README.md) and [`eval/README.md`](eval/README.md) for training and closed-loop evaluation instructions.

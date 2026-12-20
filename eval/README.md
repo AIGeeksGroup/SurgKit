@@ -48,6 +48,8 @@ python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tm
 
 ## Verified MB Paper Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
 
+Pretrained checkpoints are hosted in GitHub Release [`v0.1-mb-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.1-mb-baselines).
+
 | Table / Setting | Method | Checkpoint | Metric Reproduction (`MICCAI-2027-main.tex`) |
 |---|---|---|---|
 | Table 1 `mb_idt` | Expert | — | Pos `0.03 ± 0.05` mm, Rot `0.01 ± 0.01` deg |
