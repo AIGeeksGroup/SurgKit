@@ -5,12 +5,12 @@ H100 compute optimizations (enabled by default on CUDA):
   - `GPUEpisodeBatcher` (`--preload_ram`): contiguous uint8 videos in H100 VRAM, zero DataLoader/PCIe overhead
   - `bf16` autocast + `torch.compile` + `AdamW(fused=True)` + fused `torch._foreach_*` EMA
   - Zero per-step GPU->CPU syncs (`.item()` only every `--log_freq`)
-  - `--sonogym_preset`: exact SonoGym Diffusion Policy modalities & architecture
+  - `--sonogym_preset` (default ON): exact SonoGym Diffusion Policy modalities & architecture
       * Task 1 (`guidance`): US-only (200x150), `state_dim=0`, no crop
       * Task 3 (`surgery`):  5-slice US (50x185 -> 5x 50x37 shared encoder) + 7D task_state `[14:21]`, no crop
 
 Usage:
-    python training/train_diffusion.py --sonogym_preset --preload_ram \
+    python training/train_diffusion.py --preload_ram \
         --dataset data_preprocessing/data/lerobot/guidance_mb_p5 \
         --out runs/<job_id>/ckpt
 """
@@ -33,13 +33,18 @@ def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--sonogym_preset", action="store_true", help="Strict SonoGym paper Diffusion Policy setup")
+    ap.add_argument(
+        "--sonogym_preset",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Strict SonoGym paper Diffusion Policy setup (default on; --no-sonogym_preset for 3-cam)",
+    )
     ap.add_argument("--cameras", default="")
     ap.add_argument("--state_slice", default="", help="'none' | 'all' | 'start:end' (e.g. '14:21' for surgery 7D task_state)")
     ap.add_argument("--split_us_slices", type=int, default=0, help="0 -> auto (5 for surgery preset, else 1)")
     ap.add_argument("--n_obs_steps", type=int, default=2)
     ap.add_argument("--horizon", type=int, default=16)
-    ap.add_argument("--n_action_steps", type=int, default=8)
+    ap.add_argument("--n_action_steps", type=int, default=4)
     ap.add_argument("--crop_ratio", type=float, default=-1.0, help="<0 -> auto (1.0 for sonogym_preset, else 0.9)")
     ap.add_argument("--use_group_norm", choices=["auto", "true", "false"], default="auto")
     ap.add_argument("--steps", type=int, default=100000)
@@ -50,7 +55,12 @@ def parse_args():
     ap.add_argument("--ema_decay", type=float, default=0.995)
     ap.add_argument("--grad_clip", type=float, default=10.0)
     ap.add_argument("--num_inference_steps", type=int, default=100)
-    ap.add_argument("--preload_ram", action="store_true", help="Preload uint8 videos into GPU VRAM (or RAM if >48GB)")
+    ap.add_argument(
+        "--preload_ram",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Preload uint8 videos into GPU VRAM (or RAM if >48GB)",
+    )
     ap.add_argument("--no_bf16", action="store_true")
     ap.add_argument("--no_compile", action="store_true")
     ap.add_argument("--num_workers", type=int, default=8)

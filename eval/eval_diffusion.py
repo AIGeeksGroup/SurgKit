@@ -6,8 +6,8 @@ inside AutoDL 4090's `sg6` environment (pure torch + torchvision; no extra serve
 
 Usage (on AutoDL 4090, after `source /root/autodl-tmp/.autodl/work/env6.sh`):
     python eval_diffusion.py --task guidance --setting mb_idt \
-        --ckpt /root/autodl-tmp/ckpts/diffusion_guidance_mb_p5.pt \
-        --out results/diffusion_guidance_mb_idt.json
+        --ckpt /root/autodl-tmp/ckpts/diffusion_guidance_mb_p5_100k.pt \
+        --out results/diffusion_guidance_mb_idt_h4.json
 """
 from eval_act import run_baseline_cli
 

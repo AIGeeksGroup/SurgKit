@@ -8,7 +8,7 @@ H100 compute optimizations (enabled by default on CUDA):
   - Surgery 5-slice US pre-downsampled once to 50x185 (8.7 GB VRAM) + single batched ResNet18 forward
 
 Usage:
-    python training/train_act.py --sonogym_preset --preload_ram \
+    python training/train_act.py --preload_ram \
         --dataset data_preprocessing/data/lerobot/surgery_mb_p5 \
         --out runs/<job_id>/ckpt
 """
@@ -29,7 +29,12 @@ def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--sonogym_preset", action="store_true", help="Strict SonoGym paper ACT setup (US-only + exact hyperparams)")
+    ap.add_argument(
+        "--sonogym_preset",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Strict SonoGym paper ACT setup (US-only + exact hyperparams; default on, --no-sonogym_preset for 3-cam)",
+    )
     ap.add_argument("--cameras", default="")
     ap.add_argument("--state_slice", default="", help="'none' | 'all' | 'start:end' (e.g. '14:21' for surgery 7D task_state)")
     ap.add_argument("--split_us_slices", type=int, default=0, help="0 -> auto (5 for surgery preset, else 1)")
@@ -43,7 +48,12 @@ def parse_args():
     ap.add_argument("--kl_weight", type=float, default=10.0)
     ap.add_argument("--grad_clip", type=float, default=10.0)
     ap.add_argument("--pretrained_backbone", choices=["auto", "true", "false"], default="auto")
-    ap.add_argument("--preload_ram", action="store_true", help="Preload uint8 videos into GPU VRAM (or RAM if >48GB)")
+    ap.add_argument(
+        "--preload_ram",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Preload uint8 videos into GPU VRAM (or RAM if >48GB)",
+    )
     ap.add_argument("--no_bf16", action="store_true", help="Disable bfloat16 autocast")
     ap.add_argument("--no_compile", action="store_true", help="Disable torch.compile")
     ap.add_argument("--num_workers", type=int, default=8)

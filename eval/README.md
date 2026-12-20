@@ -41,15 +41,19 @@ python eval_gr00t.py --task guidance --setting mb_idt --port 5555 --out results/
 python eval_maps.py  --task surgery  --setting mb_idt --port 5555 --out results/maps_surgery_mb_idt.json
 
 # ACT / Diffusion (directly loads self-contained .pt from training/ inside sg6 — no server needed)
-python eval_act.py       --task guidance --setting mb_idt --ckpt /root/autodl-tmp/ckpts/act_guidance_mb_p5.pt       --out results/act_guidance_mb_idt.json
-python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tmp/ckpts/diffusion_surgery_mb_p5.pt --out results/diffusion_surgery_mb_idt.json
+# Defaults match paper/MICCAI-2027-main.tex: ACT uses --temporal_ensemble_coeff 0.01; Diffusion uses --exec_horizon 4.
+python eval_act.py       --task guidance --setting mb_idt --ckpt /root/autodl-tmp/ckpts/act_guidance_mb_p5_250k.pt       --out results/act_guidance_mb_idt_te.json
+python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tmp/ckpts/diffusion_surgery_mb_p5_100k.pt  --out results/diffusion_surgery_mb_idt_h4.json
 ```
 
-## Verified Expert Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
+## Verified MB Paper Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
 
-| Table / Setting | Task | Metric Reproduction (`eval_expert.py`) | Paper Target (`MICCAI-2027-main.tex`) |
+| Table / Setting | Method | Checkpoint | Metric Reproduction (`MICCAI-2027-main.tex`) |
 |---|---|---|---|
-| Table 1 `mb_idt` | `guidance` (300 steps) | Pos `0.03 ± 0.05` mm, Rot `0.01 ± 0.01` deg (`0.0326 ± 0.0466`, `0.0066 ± 0.0123`) | `0.03 ± 0.05`, `0.01 ± 0.01` |
-| Table 1 `mb_odt` | `guidance` (300 steps) | Pos `0.07 ± 0.05` mm, Rot `0.01 ± 0.02` deg (`0.0718 ± 0.0540`, `0.0149 ± 0.0186`) | `0.07 ± 0.05`, `0.01 ± 0.02` |
-| Table 2 `mb_idt` | `surgery` (420 steps) | Side `0.07 ± 0.14` mm, Insert `0.20 ± 1.26` mm, Rot `0.74 ± 0.47` deg, Safe `100.0 ± 0.0` % | `0.07 ± 0.14`, `0.20 ± 1.26`, `0.74 ± 0.47`, `100.0 ± 0.0` |
-| Table 2 `mb_odt` | `surgery` (420 steps) | Side `0.03 ± 0.04` mm, Insert `0.03 ± 0.26` mm, Rot `0.95 ± 0.28` deg, Safe `100.0 ± 0.0` % | — (Ref. uses `P5`) |
+| Table 1 `mb_idt` | Expert | — | Pos `0.03 ± 0.05` mm, Rot `0.01 ± 0.01` deg |
+| Table 1 `mb_odt` | Expert | — | Pos `0.07 ± 0.05` mm, Rot `0.01 ± 0.02` deg |
+| Table 1 `mb_idt` / `mb_odt` | ACT (`TE=0.01`) | `act_guidance_mb_p5_250k.pt` | IDT `5.84 ± 4.51` mm / `2.18 ± 2.18` deg · ODT `18.54 ± 5.80` mm / `5.80 ± 6.20` deg |
+| Table 1 `mb_idt` / `mb_odt` | Diffusion (`Ta=4`) | `diffusion_guidance_mb_p5_100k.pt` | IDT `0.29 ± 0.15` mm / `0.14 ± 0.10` deg · ODT `12.40 ± 12.95` mm / `8.49 ± 4.99` deg |
+| Table 2 `mb_idt` | Expert | — | Side `0.07 ± 0.14` mm, Insert `0.20 ± 1.26` mm, Rot `0.74 ± 0.47` deg, Safe `100.0 ± 0.0` % |
+| Table 2 `mb_idt` / `mb_odt` | ACT (`TE=0.01`) | `act_surgery_mb_p5_250k.pt` | IDT `6.12 / 2.73 / 2.74 / 88.6%` · ODT `14.77 / 7.23 / 10.25 / 62.3%` |
+| Table 2 `mb_idt` / `mb_odt` | Diffusion (`Ta=4`) | `diffusion_surgery_mb_p5_100k.pt` | IDT `10.18 / 5.59 / 2.78 / 80.3%` · ODT `30.14 / 9.60 / 10.39 / 61.7%` |

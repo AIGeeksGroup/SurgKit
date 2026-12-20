@@ -27,6 +27,7 @@ fi
 
 conda run --no-capture-output -n MAPS \
     python "$SCRIPT" \
+    --preload_ram \
     --dataset "$DATASET" \
     --out "runs/${SLURM_JOB_ID}/ckpt" \
     "$@"

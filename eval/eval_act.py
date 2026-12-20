@@ -6,8 +6,8 @@ inside AutoDL 4090's `sg6` environment (pure torch + torchvision; no extra serve
 
 Usage (on AutoDL 4090, after `source /root/autodl-tmp/.autodl/work/env6.sh`):
     python eval_act.py --task guidance --setting mb_idt \
-        --ckpt /root/autodl-tmp/ckpts/act_guidance_mb_p5.pt \
-        --out results/act_guidance_mb_idt.json
+        --ckpt /root/autodl-tmp/ckpts/act_guidance_mb_p5_250k.pt \
+        --out results/act_guidance_mb_idt_te.json
 """
 import argparse
 from pathlib import Path
@@ -106,7 +106,7 @@ class BaselineClosedLoopPolicy:
             self.policy = _load_local_policy(policy_type, ckpt, device=device)
             if num_inference_steps is not None and hasattr(self.policy.cfg, "num_inference_steps"):
                 self.policy.cfg.num_inference_steps = num_inference_steps
-            if temporal_ensemble_coeff is not None and hasattr(self.policy.cfg, "temporal_ensemble_coeff"):
+            if hasattr(self.policy.cfg, "temporal_ensemble_coeff"):
                 self.policy.cfg.temporal_ensemble_coeff = temporal_ensemble_coeff
             self.cameras = list(self.policy.cfg.cameras)
             self.client = None
@@ -151,10 +151,24 @@ def run_baseline_cli(policy_type: str):
     ap.add_argument("--timeout_ms", type=int, default=60000)
     ap.add_argument("--action_space", choices=["delta", "eef_pose"], default="delta")
     ap.add_argument("--control_stride", type=int, default=2, help="60 Hz env steps per 30 Hz policy step")
-    ap.add_argument("--exec_horizon", type=int, default=None, help="Override n_action_steps per chunk")
-    ap.add_argument("--temporal_ensemble_coeff", type=float, default=None, help="ACT only: exponential temporal ensembling k (e.g. 0.01)")
+    default_exec_horizon = 4 if policy_type == "diffusion" else None
+    default_te = 0.01 if policy_type == "act" else None
+    ap.add_argument(
+        "--exec_horizon",
+        type=int,
+        default=default_exec_horizon,
+        help="Override n_action_steps per chunk (default: 4 for diffusion, ckpt value for ACT)",
+    )
+    ap.add_argument(
+        "--temporal_ensemble_coeff",
+        type=float,
+        default=default_te,
+        help="ACT only: exponential temporal ensembling k (default: 0.01; pass <0 to disable)",
+    )
     ap.add_argument("--num_inference_steps", type=int, default=None, help="Diffusion only: override DDPM/DDIM steps")
     args = ap.parse_args()
+    if args.temporal_ensemble_coeff is not None and args.temporal_ensemble_coeff < 0:
+        args.temporal_ensemble_coeff = None
     need_cameras = True
     if args.ckpt:
         import torch
