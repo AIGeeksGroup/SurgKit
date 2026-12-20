@@ -100,6 +100,7 @@ class GPUEpisodeBatcher:
         device: torch.device,
         cameras: tuple[str, ...] = DEFAULT_CAMERAS,
         cam_sizes: dict | None = None,
+        action_start_offset: int = 0,
         max_episodes: int = 0,
         preload_workers: int = 12,
         max_gpu_gb: float = 48.0,
@@ -107,6 +108,7 @@ class GPUEpisodeBatcher:
         self.dataset_dir = Path(dataset_dir)
         self.n_obs_steps = int(n_obs_steps)
         self.horizon = int(horizon)
+        self.action_start_offset = int(action_start_offset)
         self.device = device
         self.meta = load_dataset_meta(self.dataset_dir, cameras=cameras, cam_sizes=cam_sizes)
         self.cameras = tuple(self.meta["cameras"])
@@ -134,7 +136,9 @@ class GPUEpisodeBatcher:
         self.ep_starts = torch.cat(starts).to(device)
         self.ep_ends = torch.cat(ends).to(device)
         self.obs_offsets = torch.arange(-(self.n_obs_steps - 1), 1, dtype=torch.long, device=device).unsqueeze(0)
-        self.act_offsets = torch.arange(0, self.horizon, dtype=torch.long, device=device).unsqueeze(0)
+        self.act_offsets = torch.arange(
+            self.action_start_offset, self.action_start_offset + self.horizon, dtype=torch.long, device=device
+        ).unsqueeze(0)
 
         self.videos: dict[str, torch.Tensor] = {}
         self.video_on_gpu = use_gpu_store
@@ -173,8 +177,8 @@ class GPUEpisodeBatcher:
                 e = self.ep_ends[t].unsqueeze(1)
                 obs_idx = torch.maximum(t.unsqueeze(1) + self.obs_offsets, s)  # (B, To)
                 act_raw = t.unsqueeze(1) + self.act_offsets  # (B, H)
-                action_is_pad = act_raw >= e
-                act_idx = torch.minimum(act_raw, e - 1)
+                action_is_pad = (act_raw < s) | (act_raw >= e)
+                act_idx = torch.minimum(torch.maximum(act_raw, s), e - 1)
 
                 batch = {
                     "state": self.states[obs_idx],
@@ -201,12 +205,14 @@ class SonoGymLeRobotDataset(Dataset):
         horizon: int,
         cameras: tuple[str, ...] = DEFAULT_CAMERAS,
         cam_sizes: dict | None = None,
+        action_start_offset: int = 0,
         max_episodes: int = 0,
         decoder_cache_size: int = 48,
     ):
         self.dataset_dir = Path(dataset_dir)
         self.n_obs_steps = int(n_obs_steps)
         self.horizon = int(horizon)
+        self.action_start_offset = int(action_start_offset)
         self.meta = load_dataset_meta(self.dataset_dir, cameras=cameras, cam_sizes=cam_sizes)
         self.cameras = tuple(self.meta["cameras"])
         self.cam_shapes = self.meta["cam_shapes"]
@@ -251,8 +257,9 @@ class SonoGymLeRobotDataset(Dataset):
         ep_len = len(ac_ep)
 
         obs_ids = [max(0, t - (self.n_obs_steps - 1 - k)) for k in range(self.n_obs_steps)]
-        act_ids = [min(ep_len - 1, t + k) for k in range(self.horizon)]
-        action_is_pad = np.array([t + k >= ep_len for k in range(self.horizon)], dtype=np.bool_)
+        act_raw = [t + self.action_start_offset + k for k in range(self.horizon)]
+        act_ids = [min(ep_len - 1, max(0, i)) for i in act_raw]
+        action_is_pad = np.array([not (0 <= i < ep_len) for i in act_raw], dtype=np.bool_)
 
         item = {
             "state": torch.from_numpy(st_ep[obs_ids]),

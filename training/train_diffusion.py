@@ -2,12 +2,15 @@
 """Train Diffusion Policy on a SonoGym LeRobot v2.1 dataset (`MAPS` conda env).
 
 H100 compute optimizations (enabled by default on CUDA):
-  - Optional `GPUEpisodeBatcher` (`--preload_ram`) or uint8 DataLoader (4x less PCIe traffic)
+  - `GPUEpisodeBatcher` (`--preload_ram`): contiguous uint8 videos in H100 VRAM, zero DataLoader/PCIe overhead
   - `bf16` autocast + `torch.compile` + `AdamW(fused=True)` + fused `torch._foreach_*` EMA
   - Zero per-step GPU->CPU syncs (`.item()` only every `--log_freq`)
+  - `--sonogym_preset`: exact SonoGym Diffusion Policy modalities & architecture
+      * Task 1 (`guidance`): US-only (200x150), `state_dim=0`, no crop
+      * Task 3 (`surgery`):  5-slice US (50x185 -> 5x 50x37 shared encoder) + 7D task_state `[14:21]`, no crop
 
 Usage:
-    python training/train_diffusion.py \
+    python training/train_diffusion.py --sonogym_preset --preload_ram \
         --dataset data_preprocessing/data/lerobot/guidance_mb_p5 \
         --out runs/<job_id>/ckpt
 """
@@ -22,7 +25,7 @@ import time
 import torch
 from torch.utils.data import DataLoader
 
-from dataset import DEFAULT_CAMERAS, GPUEpisodeBatcher, SonoGymLeRobotDataset
+from dataset import DEFAULT_CAMERAS, DEFAULT_CAM_SIZES, GPUEpisodeBatcher, SonoGymLeRobotDataset, load_dataset_meta
 from diffusion import DiffusionConfig, DiffusionPolicy
 
 
@@ -30,11 +33,16 @@ def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--cameras", default=",".join(DEFAULT_CAMERAS))
+    ap.add_argument("--sonogym_preset", action="store_true", help="Strict SonoGym paper Diffusion Policy setup")
+    ap.add_argument("--cameras", default="")
+    ap.add_argument("--state_slice", default="", help="'none' | 'all' | 'start:end' (e.g. '14:21' for surgery 7D task_state)")
+    ap.add_argument("--split_us_slices", type=int, default=0, help="0 -> auto (5 for surgery preset, else 1)")
     ap.add_argument("--n_obs_steps", type=int, default=2)
     ap.add_argument("--horizon", type=int, default=16)
     ap.add_argument("--n_action_steps", type=int, default=8)
-    ap.add_argument("--steps", type=int, default=60000)
+    ap.add_argument("--crop_ratio", type=float, default=-1.0, help="<0 -> auto (1.0 for sonogym_preset, else 0.9)")
+    ap.add_argument("--use_group_norm", choices=["auto", "true", "false"], default="auto")
+    ap.add_argument("--steps", type=int, default=100000)
     ap.add_argument("--warmup_steps", type=int, default=500)
     ap.add_argument("--batch_size", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -47,7 +55,7 @@ def parse_args():
     ap.add_argument("--no_compile", action="store_true")
     ap.add_argument("--num_workers", type=int, default=8)
     ap.add_argument("--log_freq", type=int, default=200)
-    ap.add_argument("--save_freq", type=int, default=10000)
+    ap.add_argument("--save_freq", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--max_episodes", type=int, default=0, help="Debug cap; 0 -> all episodes")
     return ap.parse_args()
@@ -58,6 +66,16 @@ def _atomic_save(obj: dict, path: Path) -> None:
     tmp = path.with_suffix(".pt.tmp")
     torch.save(obj, tmp)
     os.replace(tmp, path)
+
+
+def _resolve_state_slice(spec: str, raw_state_dim: int) -> tuple[int, tuple[int, int] | None]:
+    if spec == "none":
+        return 0, None
+    if spec == "all":
+        return raw_state_dim, None
+    s0, s1 = [int(x) for x in spec.split(":")]
+    assert 0 <= s0 < s1 <= raw_state_dim, f"Invalid state_slice={spec} for raw_state_dim={raw_state_dim}"
+    return s1 - s0, (s0, s1)
 
 
 @torch.no_grad()
@@ -81,7 +99,27 @@ def main():
     use_bf16 = (device.type == "cuda") and (not args.no_bf16)
     use_compile = (device.type == "cuda") and (not args.no_compile)
 
-    cameras = tuple(c.strip() for c in args.cameras.split(",") if c.strip())
+    probe_meta = load_dataset_meta(args.dataset, cameras=("ultrasound",))
+    is_surgery = "surgery" in probe_meta["robot_type"]
+
+    if args.sonogym_preset:
+        cameras = tuple(c.strip() for c in args.cameras.split(",") if c.strip()) if args.cameras else ("ultrasound",)
+        state_spec = args.state_slice or ("14:21" if is_surgery else "none")
+        split_us = args.split_us_slices or (5 if is_surgery else 1)
+        crop_ratio = 1.0 if args.crop_ratio < 0 else args.crop_ratio
+    else:
+        cameras = tuple(c.strip() for c in args.cameras.split(",") if c.strip()) if args.cameras else DEFAULT_CAMERAS
+        state_spec = args.state_slice or "all"
+        split_us = args.split_us_slices or 1
+        crop_ratio = 0.9 if args.crop_ratio < 0 else args.crop_ratio
+    use_gn = True if args.use_group_norm == "auto" else (args.use_group_norm == "true")
+
+    cam_sizes = dict(DEFAULT_CAM_SIZES)
+    if split_us > 1:
+        uh, uw = probe_meta["cam_shapes"]["ultrasound"]
+        cam_sizes["ultrasound"] = (uh // 2, uw // 2)  # 100x370 -> 50x185 once at load (5x 50x37)
+
+    act_offset = -(args.n_obs_steps - 1)
     if args.preload_ram:
         batcher = GPUEpisodeBatcher(
             args.dataset,
@@ -89,6 +127,8 @@ def main():
             horizon=args.horizon,
             device=device,
             cameras=cameras,
+            cam_sizes=cam_sizes,
+            action_start_offset=act_offset,
             max_episodes=args.max_episodes,
         )
         meta = batcher.meta
@@ -100,6 +140,8 @@ def main():
             n_obs_steps=args.n_obs_steps,
             horizon=args.horizon,
             cameras=cameras,
+            cam_sizes=cam_sizes,
+            action_start_offset=act_offset,
             max_episodes=args.max_episodes,
         )
         meta = ds.meta
@@ -115,15 +157,20 @@ def main():
         )
         batch_iter = _iter_dataloader(loader, device)
 
+    eff_state_dim, state_slice = _resolve_state_slice(state_spec, meta["state_dim"])
     cfg = DiffusionConfig(
-        state_dim=meta["state_dim"],
+        state_dim=eff_state_dim,
         action_dim=meta["action_dim"],
         cameras=meta["cameras"],
         cam_shapes=meta["cam_shapes"],
         n_obs_steps=args.n_obs_steps,
         horizon=args.horizon,
         n_action_steps=args.n_action_steps,
+        use_group_norm=use_gn,
+        crop_ratio=crop_ratio,
         num_inference_steps=args.num_inference_steps,
+        state_slice=state_slice,
+        split_us_slices=split_us,
     )
     orig_model = DiffusionPolicy(cfg, meta["stats"]).to(device)
     ema = copy.deepcopy(orig_model).eval()
@@ -132,8 +179,11 @@ def main():
     model = torch.compile(orig_model) if use_compile else orig_model
     n_params = sum(p.numel() for p in orig_model.parameters()) / 1e6
     print(
-        f"[diffusion] dataset={args.dataset} frames={n_frames} cams={cfg.cameras} "
-        f"bf16={use_bf16} compile={use_compile} params={n_params:.2f}M device={device}",
+        f"[diffusion] dataset={args.dataset} robot={meta['robot_type']} frames={n_frames} cams={cfg.cameras} "
+        f"shapes={cfg.cam_shapes} split_us={split_us} state_dim={eff_state_dim} (slice={state_slice}) "
+        f"gn={use_gn} crop={crop_ratio} To={args.n_obs_steps} H={args.horizon} Ta={args.n_action_steps} "
+        f"bs={args.batch_size} lr={args.lr} steps={args.steps} bf16={use_bf16} compile={use_compile} "
+        f"params={n_params:.2f}M device={device}",
         flush=True,
     )
 
@@ -155,7 +205,29 @@ def main():
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "train_args.json").write_text(json.dumps({**vars(args), "dataset": str(args.dataset), "out": str(args.out)}, indent=2) + "\n")
+    (args.out / "train_args.json").write_text(
+        json.dumps(
+            {
+                **vars(args),
+                "dataset": str(args.dataset),
+                "out": str(args.out),
+                "resolved": {
+                    "cameras": list(cameras),
+                    "cam_shapes": {k: list(v) for k, v in cfg.cam_shapes.items()},
+                    "state_slice": state_slice,
+                    "state_dim": eff_state_dim,
+                    "split_us_slices": split_us,
+                    "use_group_norm": use_gn,
+                    "crop_ratio": crop_ratio,
+                    "action_start_offset": act_offset,
+                    "bf16": use_bf16,
+                    "compile": use_compile,
+                },
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
     orig_model.train()
     loss_acc = torch.zeros((), device=device)
@@ -171,7 +243,8 @@ def main():
         torch.nn.utils.clip_grad_norm_(orig_model.parameters(), args.grad_clip)
         opt.step()
         sched.step()
-        _update_ema(ema_params, model_params, args.ema_decay)
+        ema_decay_now = min(args.ema_decay, (1.0 + step) / (10.0 + step))
+        _update_ema(ema_params, model_params, ema_decay_now)
 
         loss_acc.add_(logs["loss"])
         n_acc += 1

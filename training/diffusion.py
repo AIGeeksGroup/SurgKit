@@ -1,11 +1,14 @@
-"""Diffusion Policy — pure PyTorch + torchvision implementation (zero diffusers dependency).
+"""Diffusion Policy — strict alignment with Chi et al. (RSS 2023) / LeRobot DiffusionPolicy.
 
-Faithful to Chi et al. (RSS 2023) and SonoGym's LeRobot Diffusion Policy configuration:
-  - ResNet18 visual encoder with BatchNorm -> GroupNorm + SpatialSoftmax (32 keypoints/camera)
-  - Random crop during training / center crop at eval (90% spatial crop, zero GPU syncs)
-  - Conditional 1D UNet (`down_dims=[512, 1024, 2048]`, `kernel_size=5`, `n_groups=8`, FiLM scale+bias)
+Pure PyTorch + torchvision implementation matching SonoGym's `train_{guidance,surgery}_diffusion_cfg.json`:
+  - Shared ResNet18 visual encoder (BatchNorm -> GroupNorm `ch // 16`) + SpatialSoftmax(32) + Linear(64,64) + ReLU
+  - Supports SonoGym single-modality setups cleanly:
+      * Task 1 (`guidance`): `cameras=["ultrasound"]` (200x150), `state_slice=None` (`state_dim=0`), no crop
+      * Task 3 (`surgery`):  `cameras=["ultrasound"]` (50x185 -> 5x 50x37 shared encoder), `state_slice=(14, 21)` (7D task_state), no crop
+  - Exact LeRobot `DiffusionConditionalUnet1d` (`down_dims=[512, 1024, 2048]`, `kernel_size=5`, `n_groups=8`, FiLM scale*x+bias)
   - Cosine (`squaredcos_cap_v2`) 100-step DDPM noise schedule (exact match to diffusers.DDPMScheduler)
-  - MIN_MAX [-1, 1] state/action normalization baked into checkpoint for direct 4090 `sg6` evaluation
+  - LeRobot action horizon indexing (`[t-(To-1), ..., t-(To-1)+H-1]`, executing `[To-1 : To-1+n_action_steps]`)
+  - MIN_MAX [-1, 1] state/action normalization (with constant-dim guard) baked into self-contained `.pt` checkpoints
 """
 from collections import deque
 from dataclasses import asdict, dataclass
@@ -23,7 +26,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 @dataclass
 class DiffusionConfig:
-    state_dim: int
+    state_dim: int  # Effective state dim after optional state_slice (0 -> no state conditioning)
     action_dim: int
     cameras: list[str]
     cam_shapes: dict[str, tuple[int, int]]
@@ -37,18 +40,20 @@ class DiffusionConfig:
     spatial_softmax_num_keypoints: int = 32
     use_group_norm: bool = True
     pretrained_backbone: bool = False
-    crop_ratio: float = 0.9
+    crop_ratio: float = 1.0  # 1.0 = no crop (matches SonoGym crop_shape == full US shape)
     num_train_timesteps: int = 100
     num_inference_steps: int = 100
     clip_sample_range: float = 1.0
+    state_slice: tuple[int, int] | None = None
+    split_us_slices: int = 1  # >1 splits horizontally tiled US (H, W) into N slices of (H, W//N)
 
 
 def _replace_bn_with_gn(module: nn.Module) -> nn.Module:
+    """Replace BatchNorm2d with GroupNorm(num_features // 16, num_features) per LeRobot / Chi et al."""
     for name, child in list(module.named_children()):
         if isinstance(child, nn.BatchNorm2d):
             num_ch = child.num_features
-            groups = 32 if num_ch % 32 == 0 else (16 if num_ch % 16 == 0 else 8)
-            setattr(module, name, nn.GroupNorm(groups, num_ch))
+            setattr(module, name, nn.GroupNorm(num_ch // 16, num_ch))
         else:
             _replace_bn_with_gn(child)
     return module
@@ -67,7 +72,28 @@ class SpatialSoftmax(nn.Module):
         pos_y = torch.linspace(-1.0, 1.0, h, device=x.device, dtype=x.dtype)
         exp_x = (attn.sum(dim=2) * pos_x.view(1, 1, w)).sum(dim=-1)
         exp_y = (attn.sum(dim=3) * pos_y.view(1, 1, h)).sum(dim=-1)
-        return torch.cat([exp_x, exp_y], dim=-1)  # (B, 2*K)
+        return torch.stack([exp_x, exp_y], dim=-1).flatten(1)  # (B, 2*K)
+
+
+class DiffusionRgbEncoder(nn.Module):
+    """Shared ResNet18 + SpatialSoftmax + Linear + ReLU matching LeRobot `DiffusionRgbEncoder`."""
+
+    def __init__(self, cfg: DiffusionConfig):
+        super().__init__()
+        weights = ResNet18_Weights.IMAGENET1K_V1 if cfg.pretrained_backbone else None
+        res = resnet18(weights=weights)
+        backbone = nn.Sequential(res.conv1, res.bn1, res.relu, res.maxpool, res.layer1, res.layer2, res.layer3, res.layer4)
+        if cfg.use_group_norm:
+            assert not cfg.pretrained_backbone, "Cannot replace BatchNorm with GroupNorm on pretrained backbone"
+            backbone = _replace_bn_with_gn(backbone)
+        self.backbone = backbone
+        self.pool = SpatialSoftmax(512, cfg.spatial_softmax_num_keypoints)
+        self.feature_dim = cfg.spatial_softmax_num_keypoints * 2
+        self.out = nn.Linear(self.feature_dim, self.feature_dim)
+        self.relu = nn.ReLU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.relu(self.out(self.pool(self.backbone(x))))
 
 
 class SinusoidalPosEmb(nn.Module):
@@ -109,12 +135,14 @@ class ConditionalResidualBlock1D(nn.Module):
     def forward(self, x: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
         out = self.blocks[0](x)
         scale, bias = self.cond_encoder(cond).unsqueeze(-1).chunk(2, dim=1)
-        out = (scale + 1.0) * out + bias
+        out = scale * out + bias
         out = self.blocks[1](out)
         return out + self.residual_conv(x)
 
 
 class ConditionalUnet1D(nn.Module):
+    """Exact LeRobot `DiffusionConditionalUnet1d` architecture."""
+
     def __init__(self, input_dim: int, global_cond_dim: int, down_dims: tuple[int, ...], kernel_size: int, n_groups: int, step_dim: int):
         super().__init__()
         cond_dim = step_dim + global_cond_dim
@@ -124,12 +152,11 @@ class ConditionalUnet1D(nn.Module):
             nn.Mish(),
             nn.Linear(step_dim * 4, step_dim),
         )
-        all_dims = [input_dim, *down_dims]
-        in_out = list(zip(all_dims[:-1], all_dims[1:]))
+        in_out = [(input_dim, down_dims[0])] + list(zip(down_dims[:-1], down_dims[1:]))
 
         self.down_modules = nn.ModuleList()
         for idx, (d_in, d_out) in enumerate(in_out):
-            is_last = idx == len(in_out) - 1
+            is_last = idx >= len(in_out) - 1
             self.down_modules.append(
                 nn.ModuleList([
                     ConditionalResidualBlock1D(d_in, d_out, cond_dim, kernel_size, n_groups),
@@ -145,12 +172,13 @@ class ConditionalUnet1D(nn.Module):
         ])
 
         self.up_modules = nn.ModuleList()
-        for d_in, d_out in reversed(in_out[1:]):
+        for idx, (d_out, d_in) in enumerate(reversed(in_out[1:])):
+            is_last = idx >= len(in_out) - 1
             self.up_modules.append(
                 nn.ModuleList([
-                    nn.ConvTranspose1d(d_out, d_out, 4, stride=2, padding=1),
-                    ConditionalResidualBlock1D(d_out + d_in, d_in, cond_dim, kernel_size, n_groups),
-                    ConditionalResidualBlock1D(d_in, d_in, cond_dim, kernel_size, n_groups),
+                    ConditionalResidualBlock1D(d_in * 2, d_out, cond_dim, kernel_size, n_groups),
+                    ConditionalResidualBlock1D(d_out, d_out, cond_dim, kernel_size, n_groups),
+                    nn.Identity() if is_last else nn.ConvTranspose1d(d_out, d_out, 4, stride=2, padding=1),
                 ])
             )
 
@@ -163,19 +191,18 @@ class ConditionalUnet1D(nn.Module):
         x = sample.transpose(1, 2)
         cond = torch.cat([self.step_encoder(timestep), global_cond], dim=-1)
         skips = []
-        for idx, (r1, r2, down) in enumerate(self.down_modules):
+        for r1, r2, down in self.down_modules:
             x = r1(x, cond)
             x = r2(x, cond)
-            if idx < len(self.down_modules) - 1:
-                skips.append(x)
+            skips.append(x)
             x = down(x)
         for mid in self.mid_modules:
             x = mid(x, cond)
-        for up, r1, r2 in self.up_modules:
-            x = up(x)
+        for r1, r2, up in self.up_modules:
             x = torch.cat([x, skips.pop()], dim=1)
             x = r1(x, cond)
             x = r2(x, cond)
+            x = up(x)
         return self.final_conv(x).transpose(1, 2)
 
 
@@ -195,15 +222,11 @@ class DiffusionPolicy(nn.Module):
     def __init__(self, cfg: DiffusionConfig, stats: dict):
         super().__init__()
         self.cfg = cfg
-        weights = ResNet18_Weights.IMAGENET1K_V1 if cfg.pretrained_backbone else None
-        res = resnet18(weights=weights)
-        backbone = nn.Sequential(res.conv1, res.bn1, res.relu, res.maxpool, res.layer1, res.layer2, res.layer3, res.layer4)
-        if cfg.use_group_norm:
-            backbone = _replace_bn_with_gn(backbone)
-        self.backbone = backbone
-        self.pools = nn.ModuleDict({cam: SpatialSoftmax(512, cfg.spatial_softmax_num_keypoints) for cam in cfg.cameras})
+        self.has_state = cfg.state_dim > 0
+        self.rgb_encoder = DiffusionRgbEncoder(cfg)
 
-        obs_feat_dim = cfg.state_dim + len(cfg.cameras) * (2 * cfg.spatial_softmax_num_keypoints)
+        num_views = sum(cfg.split_us_slices if (c == "ultrasound" and cfg.split_us_slices > 1) else 1 for c in cfg.cameras)
+        obs_feat_dim = cfg.state_dim + num_views * self.rgb_encoder.feature_dim
         self.unet = ConditionalUnet1D(
             input_dim=cfg.action_dim,
             global_cond_dim=obs_feat_dim * cfg.n_obs_steps,
@@ -213,16 +236,33 @@ class DiffusionPolicy(nn.Module):
             step_dim=cfg.diffusion_step_embed_dim,
         )
 
-        # MIN_MAX [-1, 1] normalization (constant dims mapped to 0)
-        st_min = torch.as_tensor(stats["state"]["min"], dtype=torch.float32)
-        st_max = torch.as_tensor(stats["state"]["max"], dtype=torch.float32)
+        # MIN_MAX [-1, 1] normalization (constant dims mapped to 0 on norm and min on unnorm)
+        if self.has_state:
+            st_min_all = torch.as_tensor(stats["state"]["min"], dtype=torch.float32)
+            st_max_all = torch.as_tensor(stats["state"]["max"], dtype=torch.float32)
+            if cfg.state_slice is not None and len(st_min_all) > cfg.state_dim:
+                s0, s1 = cfg.state_slice
+                st_min, st_max = st_min_all[s0:s1], st_max_all[s0:s1]
+            else:
+                st_min, st_max = st_min_all, st_max_all
+            assert len(st_min) == cfg.state_dim, f"State stats len {len(st_min)} != state_dim {cfg.state_dim}"
+            st_const = (st_max - st_min) < 1e-6
+            st_span = torch.where(st_const, torch.ones_like(st_min), st_max - st_min)
+        else:
+            st_min = torch.zeros(0, dtype=torch.float32)
+            st_span = torch.ones(0, dtype=torch.float32)
+            st_const = torch.zeros(0, dtype=torch.bool)
+        self.register_buffer("state_min", st_min)
+        self.register_buffer("state_span", st_span)
+        self.register_buffer("state_const", st_const)
+
         ac_min = torch.as_tensor(stats["action"]["min"], dtype=torch.float32)
         ac_max = torch.as_tensor(stats["action"]["max"], dtype=torch.float32)
-        self.register_buffer("state_min", st_min)
-        self.register_buffer("state_span", torch.where((st_max - st_min) < 1e-6, torch.ones_like(st_min), st_max - st_min))
-        self.register_buffer("state_const", (st_max - st_min) < 1e-6)
+        ac_const = (ac_max - ac_min) < 1e-6
+        ac_span = torch.where(ac_const, torch.ones_like(ac_min), ac_max - ac_min)
         self.register_buffer("action_min", ac_min)
-        self.register_buffer("action_span", torch.where((ac_max - ac_min) < 1e-6, torch.ones_like(ac_min), ac_max - ac_min))
+        self.register_buffer("action_span", ac_span)
+        self.register_buffer("action_const", ac_const)
         self.register_buffer("img_mean", torch.tensor(IMAGENET_MEAN, dtype=torch.float32).view(1, 3, 1, 1))
         self.register_buffer("img_std", torch.tensor(IMAGENET_STD, dtype=torch.float32).view(1, 3, 1, 1))
 
@@ -239,15 +279,23 @@ class DiffusionPolicy(nn.Module):
         self._obs_images: dict[str, deque[torch.Tensor]] = {c: deque(maxlen=cfg.n_obs_steps) for c in cfg.cameras}
         self._action_queue: deque[torch.Tensor] = deque()
 
+    def _slice_state(self, s: torch.Tensor) -> torch.Tensor:
+        if self.cfg.state_slice is not None and s.shape[-1] > self.cfg.state_dim:
+            s0, s1 = self.cfg.state_slice
+            return s[..., s0:s1]
+        return s
+
     def _norm_state(self, s: torch.Tensor) -> torch.Tensor:
-        out = 2.0 * (s - self.state_min) / self.state_span - 1.0
+        out = 2.0 * (self._slice_state(s) - self.state_min) / self.state_span - 1.0
         return torch.where(self.state_const, torch.zeros_like(out), out)
 
     def _norm_action(self, a: torch.Tensor) -> torch.Tensor:
-        return 2.0 * (a - self.action_min) / self.action_span - 1.0
+        out = 2.0 * (a - self.action_min) / self.action_span - 1.0
+        return torch.where(self.action_const, torch.zeros_like(out), out)
 
     def _unnorm_action(self, a: torch.Tensor) -> torch.Tensor:
-        return 0.5 * (a + 1.0) * self.action_span + self.action_min
+        out = 0.5 * (a + 1.0) * self.action_span + self.action_min
+        return torch.where(self.action_const, self.action_min, out)
 
     def _crop(self, x: torch.Tensor) -> torch.Tensor:
         if self.cfg.crop_ratio >= 1.0:
@@ -263,9 +311,10 @@ class DiffusionPolicy(nn.Module):
             left = (w - cw) // 2
         return x[:, :, top : top + ch, left : left + cw]
 
-    def _encode_global_cond(self, state: torch.Tensor, images: dict[str, torch.Tensor]) -> torch.Tensor:
-        bsz, to, _ = state.shape
-        feats = [self._norm_state(state)]
+    def _encode_global_cond(self, state: torch.Tensor | None, images: dict[str, torch.Tensor]) -> torch.Tensor:
+        first_img = next(iter(images.values()))
+        bsz, to = first_img.shape[:2]
+        feats = [self._norm_state(state)] if self.has_state else []
         for cam in self.cfg.cameras:
             x = images[cam].reshape(bsz * to, *images[cam].shape[2:])
             if x.dtype == torch.uint8:
@@ -273,15 +322,23 @@ class DiffusionPolicy(nn.Module):
             th, tw = self.cfg.cam_shapes[cam]
             if x.shape[-2] != th or x.shape[-1] != tw:
                 x = F.interpolate(x, size=(th, tw), mode="bilinear", align_corners=False)
-            x = self._crop(x)
-            x = (x - self.img_mean) / self.img_std
-            kp = self.pools[cam](self.backbone(x)).reshape(bsz, to, -1)
+
+            if cam == "ultrasound" and self.cfg.split_us_slices > 1:
+                n_sl = self.cfg.split_us_slices
+                slices = torch.stack(torch.chunk(x, n_sl, dim=-1), dim=1)  # (B*To, n_sl, 3, H, W//n_sl)
+                flat = self._crop(slices.reshape(bsz * to * n_sl, *slices.shape[2:]))
+                flat = (flat - self.img_mean) / self.img_std
+                kp = self.rgb_encoder(flat).reshape(bsz, to, n_sl * self.rgb_encoder.feature_dim)
+            else:
+                x = self._crop(x)
+                x = (x - self.img_mean) / self.img_std
+                kp = self.rgb_encoder(x).reshape(bsz, to, self.rgb_encoder.feature_dim)
             feats.append(kp)
         return torch.cat(feats, dim=-1).reshape(bsz, -1)
 
     def forward(self, batch: dict) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         """Forward returning `(loss, detached_gpu_metrics)` — zero `.item()` syncs, `torch.compile`-ready."""
-        state = batch["state"]
+        state = batch["state"] if self.has_state else None
         images = {cam: batch[f"image.{cam}"] for cam in self.cfg.cameras}
         actions = self._norm_action(batch["action"])
         global_cond = self._encode_global_cond(state, images)
@@ -300,9 +357,9 @@ class DiffusionPolicy(nn.Module):
         return self.forward(batch)
 
     @torch.inference_mode()
-    def sample_actions(self, state: torch.Tensor, images: dict[str, torch.Tensor]) -> torch.Tensor:
-        bsz = state.shape[0]
-        device = state.device
+    def sample_actions(self, state: torch.Tensor | None, images: dict[str, torch.Tensor]) -> torch.Tensor:
+        first_img = next(iter(images.values()))
+        bsz, device = first_img.shape[0], first_img.device
         global_cond = self._encode_global_cond(state, images)
         x = torch.randn((bsz, self.cfg.horizon, self.cfg.action_dim), device=device, dtype=torch.float32)
 
@@ -341,24 +398,33 @@ class DiffusionPolicy(nn.Module):
         self._action_queue.clear()
 
     @torch.inference_mode()
-    def select_action(self, state: torch.Tensor, images: dict[str, torch.Tensor], n_action_steps: int | None = None) -> torch.Tensor:
-        if not self._obs_states:
+    def select_action(
+        self,
+        state: torch.Tensor | None,
+        images: dict[str, torch.Tensor],
+        n_action_steps: int | None = None,
+    ) -> torch.Tensor:
+        first_cam = self.cfg.cameras[0]
+        if not self._obs_images[first_cam]:
             for _ in range(self.cfg.n_obs_steps):
-                self._obs_states.append(state)
+                if self.has_state:
+                    self._obs_states.append(state)
                 for cam in self.cfg.cameras:
                     self._obs_images[cam].append(images[cam])
         else:
-            self._obs_states.append(state)
+            if self.has_state:
+                self._obs_states.append(state)
             for cam in self.cfg.cameras:
                 self._obs_images[cam].append(images[cam])
 
         if not self._action_queue:
-            st_seq = torch.stack(list(self._obs_states), dim=1)
+            st_seq = torch.stack(list(self._obs_states), dim=1) if self.has_state else None
             img_seq = {cam: torch.stack(list(self._obs_images[cam]), dim=1) for cam in self.cfg.cameras}
             chunk = self.sample_actions(st_seq, img_seq)
+            start = self.cfg.n_obs_steps - 1
             k = n_action_steps or self.cfg.n_action_steps
-            assert 1 <= k <= chunk.shape[1], f"n_action_steps={k} exceeds horizon={chunk.shape[1]}"
-            for i in range(k):
+            assert 1 <= k <= chunk.shape[1] - start, f"n_action_steps={k} exceeds horizon-n_obs_steps+1={chunk.shape[1] - start}"
+            for i in range(start, start + k):
                 self._action_queue.append(chunk[:, i, :])
         return self._action_queue.popleft()
 
@@ -373,7 +439,7 @@ class DiffusionPolicy(nn.Module):
                 },
                 "action": {
                     "min": self.action_min.cpu().tolist(),
-                    "max": (self.action_min + self.action_span).cpu().tolist(),
+                    "max": (self.action_min + torch.where(self.action_const, torch.zeros_like(self.action_span), self.action_span)).cpu().tolist(),
                 },
             },
             "state_dict": self.state_dict(),
@@ -389,6 +455,8 @@ class DiffusionPolicy(nn.Module):
         cfg_dict = dict(ckpt["config"])
         cfg_dict["cam_shapes"] = {k: tuple(v) for k, v in cfg_dict["cam_shapes"].items()}
         cfg_dict["down_dims"] = tuple(cfg_dict["down_dims"])
+        if cfg_dict.get("state_slice") is not None:
+            cfg_dict["state_slice"] = tuple(cfg_dict["state_slice"])
         cfg_dict["pretrained_backbone"] = False
         model = cls(DiffusionConfig(**cfg_dict), ckpt["stats"])
         model.load_state_dict(ckpt["state_dict"])
