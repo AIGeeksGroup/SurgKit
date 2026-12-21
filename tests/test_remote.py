@@ -129,6 +129,23 @@ def test_remote_policy_round_trip():
         thread.join(timeout=5)
 
 
+def test_remote_policy_mirrors_the_chunk_properties():
+    policy = RandomPolicy(seed=3)
+    policy.action_offsets = [1, 2, 4]
+    policy.action_horizon = 3
+    server, thread = serve_in_thread(
+        framework_handlers(policy), {"kind": "framework", "role": "policy", "name": "random"}
+    )
+    try:
+        remote = RemotePolicy(Connection(server.address))
+        assert remote.action_offsets == [1, 2, 4] and remote.action_horizon == 3
+        assert not hasattr(remote, "action_keys")  # only what the policy has
+        remote.close()
+    finally:
+        server.stop()
+        thread.join(timeout=5)
+
+
 class _Shift(WorldModel):
     frames_per_action = 1.0
     actions_per_call = 4

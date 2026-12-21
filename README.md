@@ -155,7 +155,8 @@ an experiment does and does not show.
 
 | Model | Role | Status |
 |---|---|---|
-| GR00T-H N1.7, GR00T-H (N1.6) | policy | adapter |
+| GR00T-H N1.7 | policy | **verified** on the released weights, open loop on Open-H |
+| GR00T-H (N1.6) | policy | adapter (non-commercial weights) |
 | Cosmos-H-Surgical-Simulator | world model | adapter |
 | Cosmos-H-Dreams, Cosmos3-H-Dreams, Cosmos3-H-Embodied-Nano, Cosmos-H-Surgical | world models, video | catalogued |
 

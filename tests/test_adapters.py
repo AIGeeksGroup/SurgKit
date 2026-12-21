@@ -30,6 +30,9 @@ MODALITY = {
 }
 
 
+TAG = "hamlyn_dvrk_30hz"
+
+
 class FakeGr00tPolicy:
     """Checks its input the way Gr00tPolicy(strict=True) does and returns a chunk."""
 
@@ -90,7 +93,7 @@ def test_groot_h_explains_a_gated_backbone(fake_gr00t, monkeypatch):
 
     monkeypatch.setattr(fake_gr00t, "__init__", broken)
     with pytest.raises(OSError, match="No space left"):
-        surgkit.load("groot-h", model_path="/ckpt")
+        surgkit.load("groot-h", model_path="/ckpt", embodiment_tag="x")
 
 
 def dvrk_obs():
@@ -125,6 +128,7 @@ def test_groot_h_builds_the_model_input_and_returns_a_chunk(fake_gr00t):
 def test_groot_h_state_sources_slices_zeros_and_instruction_override(fake_gr00t):
     policy = surgkit.load(
         "groot-h",
+        embodiment_tag=TAG,
         state={"psm1_pose": ["packed", 1, 8], "psm1_gripper": {"zeros": 1}},
         cameras={"endoscope": "left"},
         instruction="retract the tissue",
@@ -143,11 +147,37 @@ def test_groot_h_state_sources_slices_zeros_and_instruction_override(fake_gr00t)
     assert sent["language"]["annotation.human.task_description"] == [["retract the tissue"]]
 
 
+def test_groot_h_state_can_be_joined_from_several_sources(fake_gr00t):
+    mapping = {"psm1_pose": {"concat": ["xyz", ["quat", 0, 4]]}, "psm1_gripper": "jaw"}
+    policy = surgkit.load("groot-h", embodiment_tag=TAG, state=mapping)
+    obs = make_obs(
+        images={"scene": np.zeros((8, 8, 3), np.uint8)},
+        state={"xyz": [1, 2, 3], "quat": [1, 0, 0, 0, 9], "jaw": [0.5]},
+    )
+    policy.act(obs)
+    sent = fake_gr00t.instances[0].observations[0]
+    assert np.allclose(sent["state"]["psm1_pose"][0, 0], [1, 2, 3, 1, 0, 0, 0])
+
+
+def test_groot_h_needs_an_embodiment_and_names_the_checkpoints(fake_gr00t, tmp_path):
+    with pytest.raises(surgkit.SurgKitError, match="pass embodiment_tag=.*statistics.json lists them"):
+        surgkit.load("groot-h", model_path="nvidia/GR00T-H-N1.7")
+    (tmp_path / "statistics.json").write_text('{"ucb_dvrk": {}, "hamlyn_dvrk_30hz": {}}')
+    with pytest.raises(surgkit.SurgKitError, match="has: hamlyn_dvrk_30hz, ucb_dvrk"):
+        surgkit.load("groot-h", model_path=str(tmp_path))
+    assert fake_gr00t.instances == []
+
+
+def test_groot_h_reports_when_each_action_of_a_chunk_applies(fake_gr00t):
+    policy = surgkit.load("groot-h", embodiment_tag=TAG)
+    assert policy.action_offsets == list(range(16)) and policy.action_horizon == 16
+
+
 def test_groot_h_explains_mismatches(fake_gr00t):
-    policy = surgkit.load("groot-h")
+    policy = surgkit.load("groot-h", embodiment_tag=TAG)
     with pytest.raises(SurgKitError, match="requires the state key 'psm1_pose'.*zeros"):
         policy.act(dvrk_obs())
-    policy = surgkit.load("groot-h", state={"psm1_pose": "ee_pose", "psm1_gripper": "jaw"})
+    policy = surgkit.load("groot-h", embodiment_tag=TAG, state={"psm1_pose": "ee_pose", "psm1_gripper": "jaw"})
     two_cameras = make_obs(
         images={"a": np.zeros((8, 8, 3), np.uint8), "b": np.zeros((8, 8, 3), np.uint8)},
         state={"ee_pose": np.zeros(7), "jaw": [0]},
@@ -155,7 +185,7 @@ def test_groot_h_explains_mismatches(fake_gr00t):
     with pytest.raises(SurgKitError, match=r"expects cameras \['endoscope'\].*has \['a', 'b'\]"):
         policy.act(two_cameras)
     with pytest.raises(SurgKitError, match="no image 'nope'"):
-        surgkit.load("groot-h", cameras={"endoscope": "nope"}, state={"psm1_pose": "ee_pose", "psm1_gripper": "jaw"}).act(dvrk_obs())
+        surgkit.load("groot-h", embodiment_tag=TAG, cameras={"endoscope": "nope"}, state={"psm1_pose": "ee_pose", "psm1_gripper": "jaw"}).act(dvrk_obs())
     # 8 model dimensions cannot drive a 5-dimensional simulator without a transform.
     policy.bind_spec(EnvSpec("surrol/NeedlePick-v0", "surrol", "NeedlePick-v0", ActionSpec.box(5, control="delta")))
     with pytest.raises(SurgKitError, match="8-dimensional.*takes 5.*action_transform"):
@@ -171,7 +201,7 @@ def to_delta(actions, obs):
 def test_groot_h_action_transform_by_function_and_by_path(fake_gr00t):
     mapping = {"psm1_pose": "ee_pose", "psm1_gripper": "jaw"}
     for transform in (to_delta, "tests.test_adapters:to_delta" if "tests.test_adapters" in sys.modules else __name__ + ":to_delta"):
-        policy = surgkit.load("groot-h", state=mapping, action_transform=transform)
+        policy = surgkit.load("groot-h", embodiment_tag=TAG, state=mapping, action_transform=transform)
         policy.bind_spec(EnvSpec("s/t", "s", "t", ActionSpec.box(5)))
         chunk = policy.act(dvrk_obs())
         assert chunk.shape == (16, 5) and np.allclose(chunk, 0)

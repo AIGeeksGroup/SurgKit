@@ -20,7 +20,7 @@ surgkit model nvidia/GR00T-H-N1.7  # licence, size, hardware, upstream entry poi
 
 | Model | What it does | Size | Commercial use | SurgKit support |
 |---|---|---|---|---|
-| [`nvidia/GR00T-H-N1.7`](https://huggingface.co/nvidia/GR00T-H-N1.7) | vision-language-action policy (GR00T N1.7) | 6.5 GB | yes | adapter `groot-h`; not yet run on the released weights |
+| [`nvidia/GR00T-H-N1.7`](https://huggingface.co/nvidia/GR00T-H-N1.7) | vision-language-action policy (GR00T N1.7) | 6.5 GB | yes | **verified**: adapter `groot-h` run on the released weights ([below](#measured-on-open-h)) |
 | [`nvidia/GR00T-H`](https://huggingface.co/nvidia/GR00T-H) | the earlier release (GR00T N1.6) | 6.6 GB | **no** | adapter `groot-h`; not yet run on the released weights |
 | [`nvidia/Cosmos-H-Surgical-Simulator`](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator) | world model: 1 frame + 12 actions → 12 frames | 4.3 GB | yes | adapter `cosmos-h`; not yet run on the released weights |
 | [`nvidia/Cosmos-H-Dreams`](https://huggingface.co/nvidia/Cosmos-H-Dreams) | streaming world model, dVRK suturing | 4.4 GB | yes | catalogued; use upstream code |
@@ -30,8 +30,8 @@ surgkit model nvidia/GR00T-H-N1.7  # licence, size, hardware, upstream entry poi
 
 Three levels of support, stated per model so that nothing is implied:
 
-- **verified**: the adapter has been run on the released weights (none of
-  the models on this page yet; see [vision_tools.md](vision_tools.md) for
+- **verified**: the adapter has been run on the released weights (GR00T-H
+  N1.7 on this page; see [vision_tools.md](vision_tools.md) for
   those that are);
 - **adapter**: an adapter exists, written against the model's source at a
   stated commit and tested against a stand-in that reproduces its interface;
@@ -99,13 +99,22 @@ policy = surgkit.load("nvidia/GR00T-H-N1.7", embodiment_tag="<TAG>", cameras={..
 
 What you must supply, because no adapter can guess it:
 
-- **An embodiment the checkpoint knows.** A checkpoint acts only as one of
-  the embodiments it was trained on (its `embodiment_id.json` lists them).
-  None of the four simulators is among them.
+- **An embodiment the checkpoint knows** (`embodiment_tag`). A checkpoint
+  acts only as an embodiment it has statistics for. The released N1.7 has 14
+  from Open-H (`cmr_versius`, `hamlyn_dvrk_30hz`, `jhu_imerse_dvrk`,
+  `jhu_imerse_dvrk_mono`, `jhu_imerse_star_il`, `jhu_lscr_dvrk_smarts`,
+  `obuda_dvrk`, `rob_surgical_bitrack`, `stanford_dvrk_real`,
+  `tud_tundra_ur5e`, `turin_mitic_ex_vivo`, `ucb_dvrk`, `ucsd_dvrk`,
+  `ustc_torin_tuodao`) and 8 inherited from the base model; `new_embodiment`
+  is not among them, and neither is any of the four simulators. Leave the
+  tag out and the error lists what your checkpoint has.
 - **The mappings** between the model's modality keys and the environment or
   dataset: `cameras` (`{model video key: SurgKit image name}`), `state`
   (`{model state key: SurgKit state name, or [name, start, stop] for a slice,
-  or {"zeros": dim}}`), `action_keys`.
+  {"concat": [...]} to join several, or {"zeros": dim}}`), `action_keys`.
+  The model predicts poses relative to the pose in the state and returns them
+  as absolute targets, so the state must be the robot's real pose: zeros for
+  a pose key give meaningless actions.
 - **The action convention.** GR00T-H returns absolute end-effector targets in
   the embodiment's own units and rotation format; simulators mostly take
   relative commands. The conversion depends on both sides and is a function
@@ -113,9 +122,89 @@ What you must supply, because no adapter can guess it:
 
 See [`examples/06_groot_h_policy.py`](../examples/06_groot_h_policy.py).
 
-Status: the adapter is tested against an in-process stand-in and against a
-stand-in server that speaks GR00T's real ZeroMQ/msgpack protocol. It has not
-been run on the released weights.
+The model samples its actions, so two calls on the same observation differ
+(by 8 to 9 mm in position in our runs). The adapter re-seeds the sampling at
+every `reset()` (`seed=0` by default; `seed=None` to leave it alone), which
+makes an evaluation repeat exactly. A model behind `host=` is seeded by its
+server, not by SurgKit.
+
+### Measured on Open-H
+
+N1.7 with the embodiment `hamlyn_dvrk_30hz` on
+`Surgical/hamlyn/tissue_retraction` (dVRK, 30 Hz, three cameras, 16-D
+absolute Cartesian actions), through a SurgKit worker on one NVIDIA L4:
+5.6 GB of GPU memory, 7 s to load, 0.16 s per call for a chunk of 50 actions.
+
+```python
+policy = surgkit.load(
+    "nvidia/GR00T-H-N1.7",
+    embodiment_tag="hamlyn_dvrk_30hz",
+    cameras={"endoscope": "color", "wrist_left": "wrist_left", "wrist_right": "wrist_right"},
+    state={
+        "left_arm_pose": ["state.left_arm_cartesian", 0, 7],
+        "left_arm_gripper": ["state.left_arm_cartesian", 7, 8],
+        "right_arm_pose": ["state.right_arm_cartesian", 0, 7],
+        "right_arm_gripper": ["state.right_arm_cartesian", 7, 8],
+    },
+)
+```
+
+Open loop over two episodes, one query every 20 steps, all 50 predicted
+steps scored (`surgkit openloop ... --stride 20 --horizon 50 --metrics ...`,
+see [dataset.md](dataset.md#open-loop-evaluation)); L is the left arm, R the
+right; positions in metres, rotations in degrees:
+
+```text
+policy       episodes  errors  MAE [95% CI]                RMSE     cosine  ms/call
+-----------  --------  ------  --------------------------  -------  ------  -------
+groot-h      2         0       0.04149 [0.04091, 0.04207]  0.09608  0.974   178
+hold         2         0       0.02469 [0.02408, 0.0253]   0.09913  0.974   0.00967
+mean-action  2         0       0.04998 [0.04777, 0.05219]  0.1108   0.966   0.00481
+zero         2         0       0.2889 [0.2832, 0.2946]     0.4096   -       0.0067
+
+policy       L grip   L pos      L rot   R grip  R pos    R rot
+-----------  -------  ---------  ------  ------  -------  -----
+groot-h      0.152    0.003319   6.497   0.151   0.00949  16.94
+hold         0.03348  0.0002588  0.5416  0.1948  0.01109  9.758
+mean-action  0.08256  0.0004121  6.143   0.3873  0.01801  14.64
+zero         0.5674   0.1439     180     0.3688  0.1805   180
+```
+
+Read it with care:
+
+- **These two episodes are training data** (episodes 0 and 1 of a
+  sub-dataset whose first 50 episodes are its training split, and which is in
+  the model's training recipe). This is a check that the adapter drives the
+  model correctly, and a first look, not a result about generalisation. Two
+  episodes also make the intervals meaningless.
+- **"Stay where you are" is a strong reference.** `hold` beats the model on
+  the plain error. The plain error averages metres, quaternion components
+  and jaw angles; the breakdown shows why. On the right arm, which does the
+  task, the model is closer than `hold` in position (9.5 against 11.1 mm) and
+  gripper, and worse in rotation. The left arm does not move in these
+  episodes, and the model lets it drift by 3 mm and 6 degrees.
+- **How the model was loaded.** GR00T-H N1.7 builds its backbone from
+  `nvidia/Cosmos-Reason2-2B`, which is gated; we had no access to it. The run
+  above took the backbone's configuration and tokenizer from
+  `Qwen/Qwen3-VL-2B-Instruct`, whose files of that kind are identical, and
+  every weight from the GR00T-H checkpoint: all 968 tensors of the loaded
+  model were compared with the checkpoint and are equal, none comes from
+  Qwen. With access to the gated repository no such step is needed.
+- Checked along the way: the model expects RGB images (BGR input is worse on
+  every metric), its outputs are on the scale of the recorded actions, and
+  the adapter's output equals upstream's `get_action` exactly on the same
+  observation and seed.
+
+Not yet covered: embodiments whose action chunk does not start at the
+observed step are scored on the right steps (the adapter reports
+`action_offsets` and the evaluation uses them), but this has been run only
+against a stand-in; embodiments whose training target is a future state
+rather than the dataset's action feature (SMARTS, TUD, Turin) need a
+different reference than the recorded action and are not supported.
+
+The other release, `nvidia/GR00T-H` (N1.6), uses the same adapter with
+upstream's `GR00T-H-N1.6` branch and has not been run (non-commercial
+weights).
 
 ## Cosmos-H-Surgical-Simulator
 
@@ -185,7 +274,7 @@ shapes what an experiment with them means:
   as it measures the policy. It is a legitimate sim-to-real-gap measurement,
   and should be labelled as one.
 - The like-for-like evaluation of these policies is **open loop on Open-H**,
-  per robot and per institution, with the `zero` and `mean-action` rows next
-  to it ([dataset.md](dataset.md#open-loop-evaluation)).
+  per robot and per institution, with the `zero`, `mean-action` and `hold`
+  rows next to it ([dataset.md](dataset.md#open-loop-evaluation)).
 - The simulators that ship learned checkpoints of their own are listed in
   [simulation.md](simulation.md#policies-that-come-with-the-simulators).

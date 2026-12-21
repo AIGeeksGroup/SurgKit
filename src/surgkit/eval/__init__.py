@@ -10,7 +10,13 @@ from .benchmark import (
     summarize_results,
     write_summary,
 )
-from .openloop import OpenLoopEpisode, OpenLoopReport, evaluate_open_loop, mean_action_policy
+from .openloop import (
+    OpenLoopEpisode,
+    OpenLoopReport,
+    evaluate_open_loop,
+    hold_policy,
+    mean_action_policy,
+)
 from .runner import EpisodeResult, EvalReport, Recorder, evaluate, rollout, save_video
 
 __all__ = [
@@ -24,6 +30,7 @@ __all__ = [
     "evaluate",
     "evaluate_open_loop",
     "format_table",
+    "hold_policy",
     "mean_action_policy",
     "read_results",
     "rollout",

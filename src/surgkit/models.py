@@ -99,15 +99,16 @@ MODELS: Tuple[ModelEntry, ...] = (
         size_gb=6.5,
         code="https://github.com/NVIDIA-Medtech/GR00T-H",
         run="python gr00t/eval/run_gr00t_server.py --model-path nvidia/GR00T-H-N1.7 --embodiment-tag <TAG>",
-        hardware="one GPU; the card names no minimum",
+        hardware="one GPU; the card names no minimum (5.6 GB used on an L4)",
         open_h=True,
-        status="adapter",
+        status="verified",
         notes=(
             "Trained on a 601 h subset of Open-H (58 datasets, 7 robot platforms; ultrasound, "
             "endoscopy and simulation excluded). A checkpoint acts only as an embodiment it was "
-            "trained on. Loading it also fetches the backbone nvidia/Cosmos-Reason2-2B, which is "
-            "gated: accept its terms on Hugging Face and set HF_TOKEN first. Adapter tested "
-            "against a stand-in server speaking GR00T's protocol, not against these weights."
+            "trained on: pass embodiment_tag. Loading it also fetches the backbone "
+            "nvidia/Cosmos-Reason2-2B, which is gated: accept its terms on Hugging Face and set "
+            "HF_TOKEN first. Run open loop on Open-H Hamlyn episodes with the embodiment "
+            "hamlyn_dvrk_30hz (5.6 GB GPU memory, 0.16 s per 50-action chunk on an L4)."
         ),
     ),
     ModelEntry(

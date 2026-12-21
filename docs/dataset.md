@@ -181,7 +181,13 @@ lists 58 datasets under 14 embodiment tags). The recipe uses NVIDIA-internal
 directory names that do not correspond one-to-one to the published paths, and
 a guessed mapping would silently mislabel what a model was trained on. If you
 need "the data GR00T-H saw", establish the mapping from the recipe and the
-dataset cards yourself, and say how.
+dataset cards yourself, and say how. One we did establish: the embodiment
+`hamlyn_dvrk_30hz` was trained on `Surgical/hamlyn/{knot_tying,
+needle_grasp_and_handover, peg_transfer, suturing_1, suturing_2,
+tissue_retraction}` (their published frame counts add up to exactly the
+recipe's Hamlyn total, 544,573, and their `meta/modality.json` is identical
+to upstream's); `Surgical/hamlyn/tissue_lifting` has the same layout but is
+not in the recipe.
 
 ## Any LeRobot dataset
 
@@ -251,7 +257,7 @@ The same for a dataset you recorded (`surgkit openloop data/needle_pick
 --policy ...`) or any LeRobot dataset (`--lerobot`). In Python:
 
 ```python
-from surgkit.eval import evaluate_open_loop, mean_action_policy
+from surgkit.eval import evaluate_open_loop, hold_policy, mean_action_policy
 
 report = evaluate_open_loop(policy, dataset, stride=8, horizon=16)
 report.summary()     # mae, rmse, cosine with intervals; error per action field and per step ahead
@@ -259,6 +265,34 @@ report.summary()     # mae, rmse, cosine with intervals; error per action field 
 
 - `stride` is the number of steps between policy queries; `horizon` limits
   how much of each predicted action chunk is scored.
+- **Give `horizon` when a policy predicts chunks.** A policy that returns a
+  single action, as the references do, is then scored as holding it for that
+  many steps, so every row of the table is compared on the same steps.
+  Without it a reference is scored on one step per query and a chunk policy
+  on many, and the rows are not comparable.
+- **`hold`** (`--policy hold`, `hold_policy("state")`) outputs the current
+  state as the action: "stay where you are". Where actions are absolute
+  targets in the layout of a recorded state, as in the Hamlyn sub-datasets
+  (`--hold-state` names that state; the default is `state`), it is the
+  reference to beat, and it is much stronger than `zero` or the mean action.
+- **`metrics`** gives errors in physical units over slices of the action,
+  because the plain error averages metres, quaternion components and gripper
+  angles alike:
+
+  ```bash
+  surgkit openloop ... --horizon 50 --metrics '{"position": ["position", 0, 3],
+      "rotation": ["quaternion", 3, 7], "gripper": ["scalar", 7, 8]}'
+  ```
+
+  `position` is a straight-line distance, `quaternion` the angle in degrees
+  between the two orientations (the quaternion's sign and component order do
+  not matter), `scalar` a mean absolute error. Which numbers of an action are
+  what is the dataset's business: read its card.
+- A chunk's `k`-th action normally applies `k` steps after the observation.
+  Some models differ (a chunk that starts one step later, or steps by two);
+  a policy says so in `action_offsets`, the evaluation compares each action
+  with the right recorded step, and the command line scores the references
+  on the same steps.
 - Errors are reported overall, **per named action field** (position, rotation
   and gripper errors are not comparable, so look at them separately) and **by
   how many steps ahead** an action was predicted.
@@ -267,9 +301,11 @@ report.summary()     # mae, rmse, cosine with intervals; error per action field 
 
 How to read the numbers:
 
-- **Always include `zero` and `mean-action`.** In the table above the mean
-  action already gets MAE 0.05, six times better than predicting no motion: a
-  policy must beat that row to show it uses the observation at all.
+- **Always include the references.** In the table above the mean action
+  already gets MAE 0.05, six times better than predicting no motion: a policy
+  must beat that row to show it uses the observation at all. With absolute
+  actions `hold` is stronger still; GR00T-H's own numbers next to it are in
+  [foundation_models.md](foundation_models.md#measured-on-open-h).
 - Errors are in the units of the recorded actions. Compare policies on the
   same dataset, never across datasets.
 - A low open-loop error says the policy imitates the demonstrations on states

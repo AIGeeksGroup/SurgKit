@@ -132,11 +132,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--policy",
         action="append",
         required=True,
-        help="framework name, or mean-action; repeat to compare several on the same episodes",
+        help="a model or framework name, or one of the references zero, random, mean-action, hold; "
+        "repeat to compare several on the same episodes",
     )
     p.add_argument(
         "--policy-kwargs", type=_json_object, default={}, metavar="JSON",
-        help="arguments for the policies other than zero, random and mean-action",
+        help="arguments for the policies other than the references",
+    )
+    p.add_argument(
+        "--hold-state", default="state", metavar="NAME",
+        help="the state that `--policy hold` outputs as its action (default: state)",
+    )
+    p.add_argument(
+        "--metrics", type=_json_object, default={}, metavar="JSON",
+        help="errors in physical units over slices of the action: "
+        "'{\"position\": [\"position\", 0, 3], \"rotation\": [\"quaternion\", 3, 7]}'",
     )
     p.add_argument("--lerobot", action="store_true", help="the dataset is in LeRobot's v2 layout")
     p.add_argument(
@@ -145,7 +155,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--action", default=None, help="LeRobot feature holding the action (default: action)")
     p.add_argument("--stride", type=int, default=1, help="steps between policy queries")
-    p.add_argument("--horizon", type=int, default=None, help="score at most this much of each chunk")
+    p.add_argument(
+        "--horizon", type=int, default=None,
+        help="score at most this much of each chunk, and hold a reference's single action that long",
+    )
     p.add_argument("--episodes", type=int, default=None, help="use only the first so many episodes")
     p.add_argument("--out", metavar="FILE", help="append per-episode results to this JSONL file")
     p.add_argument("--json", action="store_true", help="print the summaries as JSON")
@@ -353,13 +366,13 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
-_REFERENCE_POLICIES = ("zero", "random", "mean-action")
+_REFERENCE_POLICIES = ("zero", "random", "mean-action", "hold")
 
 
 def _cmd_openloop(args: argparse.Namespace) -> int:
     import surgkit
     from surgkit import data
-    from surgkit.eval.openloop import evaluate_open_loop, mean_action_policy
+    from surgkit.eval.openloop import evaluate_open_loop, hold_policy, mean_action_policy
 
     if args.stride < 1:
         raise surgkit.SurgKitError("--stride must be at least 1")
@@ -374,10 +387,17 @@ def _cmd_openloop(args: argparse.Namespace) -> int:
     else:
         dataset = data.load(args.dataset)
     chosen = None if args.episodes is None else range(min(args.episodes, len(dataset)))
-    summaries = []
-    for name in args.policy:
+    # Models first: a model may say which steps its chunk applies to, and the
+    # references are then scored on the same steps.
+    order = sorted(range(len(args.policy)), key=lambda i: args.policy[i] in _REFERENCE_POLICIES)
+    summaries: List[Any] = [None] * len(args.policy)
+    offsets = None
+    for position in order:
+        name = args.policy[position]
         if name == "mean-action":
             policy = mean_action_policy(dataset)
+        elif name == "hold":
+            policy = hold_policy(args.hold_state)
         else:
             kwargs = {} if name in _REFERENCE_POLICIES else args.policy_kwargs
             policy = surgkit.load(name, **kwargs)
@@ -387,15 +407,21 @@ def _cmd_openloop(args: argparse.Namespace) -> int:
                 dataset,
                 stride=args.stride,
                 horizon=args.horizon,
+                metrics=args.metrics,
+                offsets=offsets,
                 episodes=chosen,
                 policy_name=name,
                 stop_on_error=False,
             )
+            if offsets is None:
+                offsets = getattr(policy, "action_offsets", None)
+        except ValueError as exc:  # a bad --metrics
+            raise surgkit.SurgKitError(str(exc)) from None
         finally:
             policy.close()
         if args.out:
             report.to_jsonl(args.out)
-        summaries.append(report.summary())
+        summaries[position] = report.summary()
     if args.json:
         print(json.dumps(summaries, indent=2))
         return 0
@@ -429,10 +455,37 @@ def _cmd_openloop(args: argparse.Namespace) -> int:
                 ["policy", *names],
             )
         )
-    for s in summaries:
-        if len(s["horizon"]) > 1:
-            print()
-            print("{}: MAE by steps ahead: {}".format(s["policy"], " ".join("{:.4g}".format(v) for v in s["horizon"])))
+    metric_names = sorted({name for s in summaries for name in s["metrics"]})
+    if metric_names:
+        print()
+        print("Error in physical units (position: distance; quaternion: degrees; scalar: mean absolute)")
+        print(
+            _table(
+                [
+                    [s["policy"]]
+                    + ["-" if n not in s["metrics"] else "{:.4g}".format(s["metrics"][n]["mean"]) for n in metric_names]
+                    for s in summaries
+                ],
+                ["policy", *metric_names],
+            )
+        )
+    depth = max((len(s["horizon"]) for s in summaries), default=0)
+    if depth > 1:
+        # Every position of a short chunk; a spread of positions of a long one.
+        shown = list(range(depth)) if depth <= 8 else sorted({0, 1, 4, 9, 19, 29, 39, 49, 74, 99, depth - 1})
+        shown = [k for k in shown if k < depth]
+        print()
+        print("MAE by position in the predicted chunk (1 = the first action)")
+        print(
+            _table(
+                [
+                    [s["policy"]]
+                    + ["{:.4g}".format(s["horizon"][k]) if k < len(s["horizon"]) else "-" for k in shown]
+                    for s in summaries
+                ],
+                ["policy", *[str(k + 1) for k in shown]],
+            )
+        )
     if any(s["errors"] for s in summaries):
         print()
         print("some episodes raised errors; rerun with --out FILE to see them")

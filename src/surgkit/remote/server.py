@@ -41,6 +41,10 @@ def env_handlers(env: Any) -> Dict[str, Callable[..., Any]]:
     }
 
 
+#: Attributes of a policy that its remote stand-in mirrors.
+POLICY_PROPERTIES = ("action_horizon", "action_offsets", "action_keys")
+
+
 def framework_handlers(framework: Any) -> Dict[str, Callable[..., Any]]:
     """The calls a remote client may make on a framework, by role."""
     role = framework.role
@@ -50,6 +54,11 @@ def framework_handlers(framework: Any) -> Dict[str, Callable[..., Any]]:
             bind_spec=lambda spec: framework.bind_spec(EnvSpec.from_dict(spec)),
             reset=lambda: framework.reset(),
             act=lambda obs: np.asarray(framework.act(obs), dtype=np.float32),
+            properties=lambda: {
+                name: protocol.sanitize(getattr(framework, name))
+                for name in POLICY_PROPERTIES
+                if getattr(framework, name, None) is not None
+            },
         )
     elif role == "world_model":
         handlers.update(

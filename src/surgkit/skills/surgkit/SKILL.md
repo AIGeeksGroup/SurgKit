@@ -83,7 +83,7 @@ surgkit open-h list suturing                      # search the catalogue (no dow
 surgkit open-h list --category Ultrasound
 surgkit open-h info Surgical/hamlyn/tissue_lifting
 surgkit open-h download Surgical/hamlyn/tissue_lifting --dest data/open-h --episodes 2
-surgkit openloop Surgical/hamlyn/tissue_lifting --open-h data/open-h --policy zero --policy mean-action
+surgkit openloop Surgical/hamlyn/tissue_lifting --open-h data/open-h --policy zero --policy mean-action --policy hold
 ```
 
 ## Medical vision models

@@ -8,14 +8,14 @@ import pytest
 import surgkit
 from surgkit import data
 from surgkit.cli import main
-from surgkit.eval import OpenLoopReport, evaluate_open_loop, mean_action_policy
+from surgkit.eval import OpenLoopReport, evaluate_open_loop, hold_policy, mean_action_policy
 from surgkit.frameworks.base import Policy
 from surgkit.frameworks.baselines import FunctionPolicy
 from surgkit.types import ActionSpec, EnvSpec
 
 SUMMARY_KEYS = {
     "dataset", "policy", "episodes", "errors", "queries", "mae", "rmse", "cosine", "fields",
-    "horizon", "policy_ms_per_call",
+    "horizon", "metrics", "metrics_horizon", "policy_ms_per_call",
 }
 
 
@@ -286,6 +286,151 @@ def test_open_loop_runs_on_actions_alone_without_bounds():
         assert summary["dataset"] == "real/recording" and summary["errors"] == 0
         assert math.isfinite(summary["mae"]["mean"]) and math.isfinite(summary["rmse"]["mean"])
         assert summary["fields"] == {}  # the action has no named fields
+
+
+def pose_dataset(lengths=(12, 9)):
+    """Absolute-pose recordings: xyz, a unit quaternion and a gripper, with the pose also as state."""
+    rng = np.random.default_rng(7)
+    spec = EnvSpec(
+        id="real/poses", simulator="real", task="poses", action=ActionSpec.box(8, -np.inf, np.inf)
+    )
+    episodes = []
+    for n in lengths:
+        xyz = np.cumsum(rng.normal(0, 0.01, (n + 1, 3)), axis=0)
+        quat = rng.normal(0, 1, (n + 1, 4))
+        quat /= np.linalg.norm(quat, axis=1, keepdims=True)
+        pose = np.concatenate([xyz, quat, rng.uniform(0, 1, (n + 1, 1))], axis=1).astype(np.float32)
+        episodes.append({"action": pose[1:], "state.pose": pose[:-1]})  # the action is the next pose
+
+    def make(i, arrays):
+        return lambda: data.Episode(lambda: arrays, index=i)
+
+    return data.Dataset(spec, [make(i, a) for i, a in enumerate(episodes)]), episodes
+
+
+POSE_METRICS = {"position": ["position", 0, 3], "rotation": ["quaternion", 3, 7], "gripper": ["scalar", 7, 8]}
+
+
+def test_a_single_action_is_held_over_the_horizon():
+    dataset, episodes = pose_dataset()
+    once = evaluate_open_loop(hold_policy("pose"), dataset, stride=4)
+    held = evaluate_open_loop(hold_policy("pose"), dataset, stride=4, horizon=5)
+    for result, arrays in zip(held.episodes, episodes):
+        n = len(arrays["action"])
+        starts = range(0, n, 4)
+        assert result.queries == len(starts)
+        assert result.steps == sum(min(5, n - t) for t in starts)       # as a 5-step chunk would be
+        expected = np.concatenate(
+            [np.abs(arrays["state.pose"][t] - arrays["action"][t : t + 5]) for t in starts]
+        )
+        assert result.mae == pytest.approx(expected.mean(), rel=1e-6)
+        assert len(result.horizon) == 5
+    assert [e.steps for e in once.episodes] == [e.queries for e in once.episodes]  # without: one step
+
+
+def test_hold_policy_outputs_the_named_states_and_says_what_is_missing():
+    dataset, episodes = pose_dataset()
+    obs = dataset[0].obs(3)
+    assert np.array_equal(hold_policy("pose").act(obs), episodes[0]["state.pose"][3])
+    assert hold_policy(["pose", "pose"]).act(obs).shape == (16,)
+    assert hold_policy("pose").name == "hold"
+    with pytest.raises(KeyError, match="no state .'joints'. .it has .'pose'"):
+        evaluate_open_loop(hold_policy("joints"), dataset)
+
+
+def test_metrics_are_in_physical_units():
+    dataset, episodes = pose_dataset()
+
+    class Off(Policy):
+        """The recorded action, 3 cm off, turned 90 degrees about x, sign-flipped, gripper +0.25."""
+
+        name = "off"
+
+        def reset(self):
+            self.t = 0
+            self.episode = getattr(self, "episode", -1) + 1
+
+        def act(self, obs):
+            a = np.array(episodes[self.episode]["action"][self.t], dtype=np.float64)
+            self.t += 1
+            w, x, y, z = a[3:7]
+            c = np.sqrt(0.5)                                   # q * (c, c, 0, 0)
+            turned = np.array([c * (w - x), c * (w + x), c * (y + z), c * (z - y)])
+            return np.concatenate([a[:3] + [0.0, 0.03, 0.0], -turned, [a[7] + 0.25]])
+
+    report = evaluate_open_loop(Off(), dataset, metrics=POSE_METRICS)
+    for result in report.episodes:
+        assert result.metrics["position"] == pytest.approx(0.03, rel=1e-4)
+        assert result.metrics["rotation"] == pytest.approx(90.0, abs=0.05)
+        assert result.metrics["gripper"] == pytest.approx(0.25, rel=1e-4)
+        assert result.metrics_horizon["rotation"] == pytest.approx([90.0], abs=0.05)
+    summary = report.summary()
+    assert set(summary["metrics"]) == set(POSE_METRICS)
+    assert summary["metrics"]["position"]["mean"] == pytest.approx(0.03, rel=1e-4)
+    assert summary["metrics_horizon"]["gripper"] == pytest.approx([0.25], rel=1e-4)
+    exact = evaluate_open_loop(Replay(dataset), dataset, metrics=POSE_METRICS).summary()
+    assert [exact["metrics"][name]["mean"] for name in sorted(POSE_METRICS)] == pytest.approx([0, 0, 0], abs=0.05)
+
+
+def test_metrics_are_checked_before_anything_runs():
+    dataset, _ = pose_dataset()
+    for metrics, message in (
+        ({"p": ["distance", 0, 3]}, "unknown kind 'distance'"),
+        ({"p": ["position", 6, 9]}, "not a valid position slice of a 8-dimensional"),
+        ({"r": ["quaternion", 3, 6]}, "not a valid quaternion slice"),
+        ({"p": "position"}, "must be .kind, start, stop."),
+    ):
+        with pytest.raises(ValueError, match=message):
+            evaluate_open_loop(surgkit.load("zero"), dataset, metrics=metrics)
+
+
+def test_chunk_offsets_say_which_steps_a_chunk_applies_to():
+    dataset, episodes = pose_dataset()
+
+    class Later(Policy):
+        """Returns the actions recorded 1, 3 and 5 steps after the observation."""
+
+        name = "later"
+        action_offsets = [1, 3, 5]
+
+        def reset(self):
+            self.t = 0
+            self.episode = getattr(self, "episode", -1) + 1
+
+        def act(self, obs):
+            recorded = episodes[self.episode]["action"]
+            when = np.minimum(self.t + np.array(self.action_offsets), len(recorded) - 1)
+            self.t += 2
+            return recorded[when]
+
+    report = evaluate_open_loop(Later(), dataset, stride=2)
+    assert [e.mae for e in report.episodes] == [0.0, 0.0]
+    n = len(episodes[0]["action"])
+    assert report.episodes[0].steps == sum(sum(t + k < n for k in (1, 3, 5)) for t in range(0, n, 2))
+    naive = evaluate_open_loop(Later(), dataset, stride=2, offsets=[0, 1, 2])
+    assert min(e.mae for e in naive.episodes) > 0             # scored on the wrong steps
+    # A reference is held on the model's steps when told its offsets.
+    hold = evaluate_open_loop(hold_policy("pose"), dataset, stride=2, horizon=3, offsets=[1, 3, 5])
+    assert hold.episodes[0].steps == report.episodes[0].steps
+    with pytest.raises(ValueError, match="non-negative"):
+        evaluate_open_loop(Later(), dataset, offsets=[-1, 0])
+
+
+def test_cli_openloop_hold_and_metrics(demos, capsys):
+    path = demos.info["path"]
+    arguments = ["openloop", path, "--policy", "hold", "--policy", "zero", "--horizon", "2"]
+    metrics = '{"xyz": ["position", 0, 3], "jaw": ["scalar", 3, 4]}'
+    # Not a meaningful reference here (the toy actions are relative); it exercises the plumbing.
+    assert main([*arguments, "--hold-state", "goal_position", "--metrics", metrics, "--json"]) == 0
+    hold, zero = json.loads(capsys.readouterr().out)
+    assert (hold["policy"], zero["policy"]) == ("hold", "zero")
+    assert hold["errors"] == 3 and hold["metrics"] == {}      # 3 numbers for a 4-dimensional action
+    assert set(zero["metrics"]) == {"xyz", "jaw"} and zero["metrics"]["jaw"]["mean"] == pytest.approx(1.0)
+    assert zero["queries"] * 2 >= sum(len(e) for e in demos) >= zero["queries"]
+    assert main([*arguments[:-4], "--policy", "zero", "--metrics", metrics]) == 0
+    assert "Error in physical units" in capsys.readouterr().out
+    assert main([*arguments, "--metrics", '{"xyz": ["position", 0, 9]}']) == 1
+    assert "not a valid position slice" in capsys.readouterr().err
 
 
 def test_summary_has_the_documented_keys(demos):

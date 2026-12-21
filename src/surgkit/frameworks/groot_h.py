@@ -34,6 +34,8 @@ What you must know before expecting sensible actions:
 from __future__ import annotations
 
 import io
+import json
+import os
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 
 import numpy as np
@@ -140,6 +142,16 @@ class _ZmqClient:
         self._context.term()
 
 
+def _known_embodiments(model_path: str) -> str:
+    """For an error message: the embodiments a local checkpoint has statistics for."""
+    try:
+        with open(os.path.join(model_path, "statistics.json")) as handle:
+            tags = sorted(json.load(handle))
+    except (OSError, ValueError):
+        return "; its statistics.json lists them."
+    return ". {} has: {}.".format(model_path, ", ".join(tags))
+
+
 class GrootHPolicy(Policy):
     """GR00T-H as a SurgKit policy.
 
@@ -148,8 +160,10 @@ class GrootHPolicy(Policy):
     model_path:
         Local checkpoint directory or Hugging Face repo id (in-process mode).
     embodiment_tag:
-        The embodiment the checkpoint is to act as, e.g. ``"new_embodiment"``
-        for a fine-tuned checkpoint or ``"JHU_IMERSE_DVRK"``.
+        The embodiment the checkpoint is to act as, e.g. ``"hamlyn_dvrk_30hz"``.
+        Required when the model is loaded here; a checkpoint acts only as an
+        embodiment it has statistics for (the released N1.7 has none for
+        ``new_embodiment``).
     host, port:
         Connect to a running GR00T-H server instead of loading the model.
     cameras:
@@ -157,8 +171,11 @@ class GrootHPolicy(Policy):
         names, or to the only camera when both sides have exactly one.
     state:
         ``{model state key: source}`` where a source is a SurgKit state name,
-        ``[name, start, stop]`` for a slice of one, or ``{"zeros": dim}`` for a
-        key the simulator cannot provide.  Defaults to matching names.
+        ``[name, start, stop]`` for a slice of one, ``{"concat": [source, ...]}``
+        to join several, or ``{"zeros": dim}`` for a key the simulator cannot
+        provide.  Defaults to matching names.  The model decodes its relative
+        pose actions against the pose in the state, so zeros (or anything that
+        is not the robot's real pose) for a pose key give meaningless actions.
     action_keys:
         Model action keys to concatenate, in order, into the action vector.
         Defaults to the checkpoint's order.
@@ -168,12 +185,21 @@ class GrootHPolicy(Policy):
         action layout; a function or its ``"module:function"`` path.
     instruction:
         Overrides the environment's task instruction.
+    seed:
+        The model samples its actions; with a seed (default 0) the sampling is
+        re-seeded at every ``reset()``, so an evaluation repeats exactly.
+        ``None`` leaves the random state alone.  Has no effect on a model
+        behind ``host``: seed that server yourself.
+
+    After construction, ``action_keys`` and ``action_horizon`` describe the
+    output, and ``action_offsets[k]`` says how many steps after the observation
+    the ``k``-th action of a chunk applies (0, 1, 2, ... for most embodiments).
     """
 
     def __init__(
         self,
         model_path: str = "nvidia/GR00T-H-N1.7",
-        embodiment_tag: str = "new_embodiment",
+        embodiment_tag: Optional[str] = None,
         *,
         device: str = "cuda:0",
         host: Optional[str] = None,
@@ -186,7 +212,9 @@ class GrootHPolicy(Policy):
         action_transform: Union[str, ActionTransform, None] = None,
         instruction: Optional[str] = None,
         strict: bool = True,
+        seed: Optional[int] = 0,
     ) -> None:
+        self._seed = None if host or seed is None else int(seed)
         self._cameras = dict(cameras) if cameras else None
         self._state = dict(state) if state else None
         self._instruction = instruction
@@ -203,6 +231,11 @@ class GrootHPolicy(Policy):
                     "cannot import gr00t ({}); run this in GR00T-H's environment, or start "
                     "its inference server and pass host=...".format(exc)
                 ) from None
+            if not embodiment_tag:
+                raise SurgKitError(
+                    "pass embodiment_tag=...: a GR00T-H checkpoint acts as one of the embodiments "
+                    "it was trained on{}".format(_known_embodiments(model_path))
+                )
             try:
                 self._backend = Gr00tPolicy(
                     embodiment_tag=embodiment_tag, model_path=model_path, device=device, strict=strict
@@ -222,12 +255,25 @@ class GrootHPolicy(Policy):
         self.language_key: str = next(iter(_field(config["language"], "modality_keys")))
         model_action_keys = list(_field(config["action"], "modality_keys"))
         self.action_keys: List[str] = list(action_keys) if action_keys else model_action_keys
-        self.action_horizon: int = len(_field(config["action"], "delta_indices"))
+        self.action_offsets: List[int] = [int(i) for i in _field(config["action"], "delta_indices")]
+        self.action_horizon: int = len(self.action_offsets)
+        self._reseed()
 
     # -- Policy ------------------------------------------------------------
 
     def reset(self) -> None:
         self._backend.reset()
+        self._reseed()
+
+    def _reseed(self) -> None:
+        if self._seed is not None:
+            try:
+                import torch
+            except ImportError:  # nothing to seed
+                return
+            torch.manual_seed(self._seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(self._seed)
 
     def act(self, obs: Observation) -> np.ndarray:
         action, _ = self._backend.get_action(self._model_input(obs))
@@ -298,6 +344,9 @@ class GrootHPolicy(Policy):
         available = obs["state"]
         if isinstance(source, Mapping) and "zeros" in source:
             return np.zeros(int(source["zeros"]), dtype=np.float32)
+        if isinstance(source, Mapping) and "concat" in source:
+            parts = [GrootHPolicy._state_value(key, part, obs).reshape(-1) for part in source["concat"]]
+            return np.concatenate(parts).astype(np.float32)
         if isinstance(source, (list, tuple)):
             name, start, stop = source
             if name not in available:

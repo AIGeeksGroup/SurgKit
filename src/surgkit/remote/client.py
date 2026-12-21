@@ -181,6 +181,9 @@ class RemotePolicy(_Remote, Policy):
         self._init_remote(connection, process)
         self._expect("framework", "policy")
         self.name = str(connection.description.get("name", ""))
+        if "properties" in connection.description.get("methods", ()):
+            for key, value in connection.call("properties").items():
+                setattr(self, key, value)
 
     def bind_spec(self, spec: EnvSpec) -> None:
         self.spec = spec
