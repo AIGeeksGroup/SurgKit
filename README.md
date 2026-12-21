@@ -57,6 +57,13 @@ conflicts and the core needs only NumPy.
       <br><sub>A general-purpose biomedical AI agent for biomedical research.</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%" valign="top">
+      <a href="https://pi.dev"><img src="asset/frameworks/pi.jpg" alt="Pi" width="100%"></a>
+      <br><b><a href="https://pi.dev">Pi</a></b>
+      <br><sub>A minimal, extensible agent harness that you can make your own.</sub>
+    </td>
+  </tr>
 </table>
 
 
