@@ -42,8 +42,8 @@ conflicts and the core needs only NumPy.
       <br><sub>Vision-language-action model for surgical robot control.</sub>
     </td>
     <td align="center" width="25%" valign="top">
-      <a href="https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator"><img src="asset/frameworks/cosmos-h-surgical-simulator.jpg" alt="Cosmos-H-Surgical-Simulator" width="100%"></a>
-      <br><b><a href="https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator">Cosmos-H-Surgical-Simulator</a></b>
+      <a href="https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator"><img src="asset/frameworks/cosmos-h-surgical-simulator.jpg" alt="Cosmos-H" width="100%"></a>
+      <br><b><a href="https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator">Cosmos-H</a></b>
       <br><sub>Generates surgical video from robot kinematic actions.</sub>
     </td>
     <td align="center" width="25%" valign="top">
