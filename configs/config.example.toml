@@ -49,7 +49,23 @@ python = "~/envs/cosmos-h/bin/python"
 cwd = "~/src/Cosmos-H-Surgical-Simulator"   # the pipeline must run from the repository root
 startup_timeout = 1800
 
+[frameworks.nv-segment]                     # NV-Segment-CT / -CTMR (VISTA3D): needs transformers 4.x
+python = "~/envs/nv-segment/bin/python"
+
+[frameworks.nv-reason]                      # NV-Reason-CT: needs transformers 5.x, hence its own environment
+python = "~/envs/nv-reason/bin/python"
+
+[frameworks.cosmos-tokenizer]               # needs only onnxruntime
+python = "~/envs/onnx/bin/python"
+
+# pi is a program, not a Python package: put it on the PATH or set $SURGKIT_PI_BIN.
+
 [frameworks.biomni]
 # Biomni executes model-written code.  Run it in a container or a throwaway VM
 # and reach it by address rather than giving it this machine.
 address = "biomni-sandbox:7000"
+
+# -- model weights --------------------------------------------------------------
+
+[models]
+root = "~/models"                           # one sub-directory per checkpoint; or set $SURGKIT_MODELS

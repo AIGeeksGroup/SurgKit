@@ -9,12 +9,21 @@
 See ``README.md`` for a tour and ``docs/`` for the details.
 """
 
-from . import wrappers
+from . import data, models, open_h, wrappers
 from ._builtin import register_builtins
-from .api import list_frameworks, list_simulators, list_tasks, load, make
+from .api import list_frameworks, list_models, list_simulators, list_tasks, load, make
 from .errors import BackendNotAvailable, RemoteError, SurgKitError, UnknownIdError
-from .eval import EpisodeResult, EvalReport, Recorder, evaluate, rollout
-from .frameworks.base import Agent, AgentResult, Framework, Perception, Policy, WorldModel
+from .eval import EpisodeResult, EvalReport, Recorder, evaluate, evaluate_open_loop, rollout
+from .frameworks.base import (
+    Agent,
+    AgentResult,
+    Answer,
+    Framework,
+    Perception,
+    Policy,
+    Reasoner,
+    WorldModel,
+)
 from .registry import (
     FrameworkEntry,
     SimulatorEntry,
@@ -43,6 +52,7 @@ __all__ = [
     "ActionSpec",
     "Agent",
     "AgentResult",
+    "Answer",
     "ArraySpec",
     "BackendNotAvailable",
     "EnvSpec",
@@ -53,6 +63,7 @@ __all__ = [
     "Observation",
     "Perception",
     "Policy",
+    "Reasoner",
     "Recorder",
     "RemoteError",
     "SimulatorBackend",
@@ -66,12 +77,17 @@ __all__ = [
     "Wrapper",
     "__version__",
     "check_obs",
+    "data",
     "evaluate",
+    "evaluate_open_loop",
     "list_frameworks",
+    "list_models",
     "list_simulators",
     "list_tasks",
     "load",
     "make",
+    "models",
+    "open_h",
     "register_framework",
     "register_simulator",
     "rollout",

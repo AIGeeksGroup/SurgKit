@@ -4,12 +4,18 @@ https://project-monai.github.io -- the adapter runs a *MONAI bundle* (a
 packaged network with weights and metadata, as published in the MONAI Model
 Zoo) on images coming out of a simulator or a camera.
 
-Two input kinds are handled:
+Three input kinds are handled:
 
 * an RGB frame ``uint8 (H, W, 3)``, for 2-D bundles such as
   ``endoscopic_tool_segmentation``;
-* a volume ``(D, H, W)`` (or with a leading channel axis), for 3-D bundles
-  such as ``spleen_ct_segmentation``, run with sliding-window inference.
+* **the path of an image or volume file** (NIfTI, PNG, ...): the bundle's own
+  pipeline is applied from loading to inference, and the result is mapped
+  back onto the grid of the file.  This is the way to run 3-D bundles such as
+  ``spleen_ct_segmentation`` on a scan, because the bundle resamples,
+  reorients and windows the volume exactly as in its training;
+* a volume array ``(D, H, W)`` (or with a leading channel axis), run with
+  sliding-window inference *without* preprocessing: it must already be in the
+  orientation, spacing and intensity range the bundle documents.
 
 The result always contains ``"mask"`` (``uint8``, the predicted label per
 pixel or voxel, in the input's own shape) and ``"probability"`` (``float32``,
@@ -129,9 +135,20 @@ class MonaiBundle(Perception):
             self._spatial_size = None  # run at the input's own size
         self._roi_size = [int(n) for n in roi_size] if roi_size else self._spatial_size
         self._preprocess = None
+        self._file_preprocess = None
+        self._inferer = None
         self._image_key = "image"
-        if bundle_preprocessing and "preprocessing" in parser:
-            self._preprocess, self._image_key = self._bundle_preprocessing(parser)
+        if "preprocessing" in parser:
+            key = parser.get("image_key", "image")
+            self._image_key = key if isinstance(key, str) else "image"
+            self._file_preprocess = parser.get_parsed_content("preprocessing")
+            if bundle_preprocessing:
+                self._preprocess, self._image_key = self._bundle_preprocessing(parser)
+        if "inferer" in parser:
+            try:
+                self._inferer = parser.get_parsed_content("inferer")
+            except Exception:  # an inferer that needs more than the config offers
+                self._inferer = None
 
     @staticmethod
     def _bundle_preprocessing(parser: Any):
@@ -145,7 +162,9 @@ class MonaiBundle(Perception):
 
     # -- Perception --------------------------------------------------------
 
-    def predict(self, image: np.ndarray, **kwargs: Any) -> Dict[str, np.ndarray]:
+    def predict(self, image: Any, **kwargs: Any) -> Dict[str, np.ndarray]:
+        if isinstance(image, (str, os.PathLike)):
+            return self._predict_file(os.fspath(image))
         array = np.asarray(image)
         if array.ndim == 3 and array.shape[2] == 3 and array.dtype == np.uint8:
             return self._predict_frame(array)
@@ -234,6 +253,62 @@ class MonaiBundle(Perception):
             "mask": mask.cpu().numpy().astype(np.uint8).T.copy(),
             "probability": probability.cpu().numpy().astype(np.float32).T.copy(),
         }
+
+    def _predict_file(self, path: str) -> Dict[str, np.ndarray]:
+        """Run the bundle's own pipeline on a file and undo its resampling."""
+        torch = self._torch
+        from monai.data import MetaTensor
+        from monai.inferers import sliding_window_inference
+        from monai.transforms import Invertd
+
+        path = os.path.abspath(os.path.expanduser(path))
+        if not os.path.exists(path):
+            raise SurgKitError("no such image file: {}".format(path))
+        if self._file_preprocess is None:
+            raise SurgKitError(
+                "the bundle defines no preprocessing, so it cannot be run on a file; "
+                "load the image yourself and pass an array"
+            )
+        data = self._file_preprocess({self._image_key: path})
+        image = data[self._image_key]
+        tensor = torch.as_tensor(image).float()[None].to(self._device)
+        with torch.no_grad():
+            if self._inferer is not None:
+                logits = self._inferer(inputs=tensor, network=self._network)
+            elif tensor.ndim == 5:
+                roi = self._roi_size or list(tensor.shape[2:])
+                logits = sliding_window_inference(
+                    tensor, roi_size=roi, sw_batch_size=1, predictor=self._network, overlap=self._overlap
+                )
+            else:
+                logits = self._network(tensor)
+        if isinstance(logits, (list, tuple)):
+            logits = logits[0]
+        if logits.ndim == 2:  # a classifier: (1, classes)
+            probabilities = torch.softmax(logits, dim=1)[0].cpu().numpy().astype(np.float32)
+            return {"label": np.array([int(probabilities.argmax())], dtype=np.int64), "scores": probabilities}
+        mask, probability = self._labels(logits)
+        out: Dict[str, np.ndarray] = {}
+        for name, value, nearest, dtype in (
+            ("mask", mask.float(), True, np.uint8),
+            ("probability", probability.float(), False, np.float32),
+        ):
+            item = dict(data)
+            item["pred"] = MetaTensor(
+                value.cpu(), meta=dict(image.meta), applied_operations=list(image.applied_operations)
+            )
+            inverse = Invertd(
+                keys="pred",
+                transform=self._file_preprocess,
+                orig_keys=self._image_key,
+                nearest_interp=nearest,
+                to_tensor=True,
+            )
+            restored = np.asarray(inverse(item)["pred"])[0]
+            if restored.ndim == 2:  # MONAI reads 2-D images as (W, H)
+                restored = restored.T
+            out[name] = np.ascontiguousarray(np.rint(restored) if nearest else restored).astype(dtype)
+        return out
 
     def _predict_volume(self, volume: np.ndarray) -> Dict[str, np.ndarray]:
         torch = self._torch

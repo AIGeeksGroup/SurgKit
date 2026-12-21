@@ -7,6 +7,7 @@ against SurgKit does not know or care whether a backend runs in this process.
 
 from __future__ import annotations
 
+import os
 import socket
 import threading
 from typing import Any, Dict, Optional
@@ -14,7 +15,7 @@ from typing import Any, Dict, Optional
 import numpy as np
 
 from ..errors import RemoteError, SurgKitError
-from ..frameworks.base import Agent, AgentResult, Perception, Policy, WorldModel
+from ..frameworks.base import Agent, AgentResult, Answer, Perception, Policy, Reasoner, WorldModel
 from ..simulators.base import SurgEnv
 from ..types import EnvSpec
 from . import protocol
@@ -224,10 +225,36 @@ class RemotePerception(_Remote, Perception):
         self.name = str(connection.description.get("name", ""))
 
     def predict(self, image, **kwargs):
-        return self._connection.call("predict", np.asarray(image), **kwargs)
+        return self._connection.call("predict", _image_argument(image), **kwargs)
 
     def close(self) -> None:
         self._close_remote()
+
+
+class RemoteReasoner(_Remote, Reasoner):
+    def __init__(self, connection: Connection, process: Any = None) -> None:
+        self._init_remote(connection, process)
+        self._expect("framework", "reasoner")
+        self.name = str(connection.description.get("name", ""))
+
+    def ask(self, image, question: str, **kwargs: Any) -> Answer:
+        return Answer.from_dict(
+            self._connection.call("ask", _image_argument(image), str(question), **kwargs)
+        )
+
+    def close(self) -> None:
+        self._close_remote()
+
+
+def _image_argument(image: Any) -> Any:
+    """An image as it travels to the worker: the array, or the absolute path of a file.
+
+    A path is sent as text, so the worker must see the same file system (it
+    does when SurgKit started it on this machine).
+    """
+    if isinstance(image, (str, os.PathLike)):
+        return os.path.abspath(os.path.expanduser(os.fspath(image)))
+    return np.asarray(image)
 
 
 class RemoteAgent(_Remote, Agent):
@@ -247,5 +274,6 @@ REMOTE_FRAMEWORKS = {
     "policy": RemotePolicy,
     "world_model": RemoteWorldModel,
     "perception": RemotePerception,
+    "reasoner": RemoteReasoner,
     "agent": RemoteAgent,
 }

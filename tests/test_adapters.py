@@ -73,6 +73,26 @@ def fake_gr00t(monkeypatch):
     return FakeGr00tPolicy
 
 
+def test_groot_h_explains_a_gated_backbone(fake_gr00t, monkeypatch):
+    # What transformers raises when the checkpoint's backbone repository needs a login.
+    def refused(self, *args, **kwargs):
+        raise OSError(
+            "You are trying to access a gated repo.\nMake sure to have access to it at "
+            "https://huggingface.co/nvidia/Cosmos-Reason2-2B.\n401 Client Error."
+        )
+
+    monkeypatch.setattr(fake_gr00t, "__init__", refused)
+    with pytest.raises(surgkit.SurgKitError, match="accept its terms .* set HF_TOKEN.*Cosmos-Reason2-2B"):
+        surgkit.load("groot-h", model_path="nvidia/GR00T-H-N1.7", embodiment_tag="hamlyn_dvrk_30hz")
+
+    def broken(self, *args, **kwargs):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(fake_gr00t, "__init__", broken)
+    with pytest.raises(OSError, match="No space left"):
+        surgkit.load("groot-h", model_path="/ckpt")
+
+
 def dvrk_obs():
     return make_obs(
         images={"scene": np.full((48, 64, 3), 7, np.uint8)},

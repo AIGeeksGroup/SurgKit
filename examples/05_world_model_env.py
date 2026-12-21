@@ -4,7 +4,7 @@
 
 `WorldModelEnv` gives a video world model the same interface as a simulator.
 This file uses a tiny stand-in model so that it runs anywhere; with
-Cosmos-H-Surgical-Simulator installed (docs/backends.md#cosmos-h-surgical-simulator)
+Cosmos-H-Surgical-Simulator installed (docs/foundation_models.md#cosmos-h-surgical-simulator)
 replace `Drift()` by
 
     model = surgkit.load("cosmos-h", repo_dir="~/src/Cosmos-H-Surgical-Simulator",

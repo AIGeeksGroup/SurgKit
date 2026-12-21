@@ -203,9 +203,19 @@ class GrootHPolicy(Policy):
                     "cannot import gr00t ({}); run this in GR00T-H's environment, or start "
                     "its inference server and pass host=...".format(exc)
                 ) from None
-            self._backend = Gr00tPolicy(
-                embodiment_tag=embodiment_tag, model_path=model_path, device=device, strict=strict
-            )
+            try:
+                self._backend = Gr00tPolicy(
+                    embodiment_tag=embodiment_tag, model_path=model_path, device=device, strict=strict
+                )
+            except OSError as exc:
+                if "gated repo" not in str(exc):
+                    raise
+                # GR00T-H N1.7 builds its backbone from nvidia/Cosmos-Reason2-2B.
+                raise SurgKitError(
+                    "loading {} needs a gated Hugging Face repository: accept its terms on "
+                    "huggingface.co with your account and set HF_TOKEN, then try again. "
+                    "Hugging Face said: {}".format(model_path, " ".join(str(exc).split())[:400])
+                ) from None
         config = self._backend.get_modality_config()
         self.video_keys: List[str] = list(_field(config["video"], "modality_keys"))
         self.state_keys: List[str] = list(_field(config["state"], "modality_keys"))

@@ -3,7 +3,7 @@
 The stand-in records the order in which the adapter touches things, because
 with Isaac Sim the order *is* the contract: the application must start before
 any simulator module is imported.  What these tests cannot show is that the
-real simulators behave like the stand-in; see ``docs/backends.md`` for the
+real simulators behave like the stand-in; see ``docs/simulation.md`` for the
 verification status of each adapter.
 """
 

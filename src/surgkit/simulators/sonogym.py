@@ -2,7 +2,7 @@
 
 Written against upstream commit ``e67be58`` (2025-12-03): Isaac Sim 4.5,
 Isaac Lab 2.1, package ``spinal_surgery``.  SonoGym needs its assets and
-ultrasound models downloaded separately; see ``docs/backends.md``.
+ultrasound models downloaded separately; see ``docs/simulation.md``.
 
 SonoGym differs from a typical Isaac Lab task in ways the adapter absorbs:
 

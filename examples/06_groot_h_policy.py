@@ -3,7 +3,7 @@
 NOT RUN BY THE SURGKIT TEST SUITE AGAINST REAL WEIGHTS.  The adapter is tested
 against a stand-in that speaks GR00T-H's wire protocol; running this file
 needs a GR00T-H installation and a checkpoint, both of which are gated behind
-NVIDIA's licences (docs/backends.md#gr00t-h).
+NVIDIA's licences (docs/foundation_models.md#gr00t-h).
 
 One fact decides what you can expect: at the time of writing there is no
 public GR00T-H checkpoint trained on any of the simulators SurgKit supports.

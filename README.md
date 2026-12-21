@@ -2,6 +2,15 @@
 
 <h1 align="center">SurgKit: A Toolbox for Surgical Robotics</h1>
 
+<p align="center">
+  <b><a href="docs/quickstart.md">Quick start</a> | <a href="docs/simulation.md">Simulation</a> | <a href="docs/dataset.md">Datasets</a> | <a href="docs/foundation_models.md">Foundation models</a> | <a href="docs/vision_tools.md">Vision tools</a> | <a href="docs/agent_tools.md">Agent tools</a> | <a href="docs/evaluation.md">Evaluation</a> | <a href="docs/architecture.md">Architecture</a></b>
+</p>
+
+SurgKit puts one small interface in front of the simulators, datasets,
+foundation models, vision models and agents of surgical robotics. Each of them
+keeps its own environment; SurgKit talks to it as a worker process, so nothing
+conflicts and the core needs only NumPy.
+
 
 ## Highlighted Works
 
@@ -79,131 +88,133 @@
 </table>
 
 
-## Why SurgKit
+## Quick start
 
-Running *one* model in *one* surgical simulator means reproducing somebody's
-environment, learning their observation and action conventions, and writing an
-evaluation loop. Doing it for a second simulator means starting over: the four
-simulators above need four different Isaac Sim / PyBullet / Python stacks that
-cannot be installed together, and each defines observations, actions, seeding
-and "success" in its own way (two of them define no success at all).
+**[docs/quickstart.md](docs/quickstart.md)**: installation, one environment
+per backend, telling SurgKit where each backend is, model weights, a first
+real simulator, and running the tests.
 
-SurgKit puts one small interface in front of all of them:
+```bash
+git clone https://github.com/AIGeeksGroup/SurgKit.git && cd SurgKit
+pip install -e .                                            # needs only NumPy; Python 3.8+
+surgkit doctor                                              # what is usable here
+surgkit run toy/PickLift-v0 --policy oracle --episodes 20   # works without any simulator
+```
 
 ```python
 import surgkit
 
-env = surgkit.make("surrol/NeedlePick-v0")        # or "sonogym/…", "orbit-surgical/…", "i4h/…"
-policy = surgkit.load("oracle")                   # or "groot-h", "random", your own class
-
-report = surgkit.evaluate(env, policy, episodes=50)
-print(report.summary())                           # success rate with a confidence interval, timing, …
+env = surgkit.make("surrol/NeedlePick-v0")        # any simulator
+policy = surgkit.load("oracle")                   # any model, by name or Hugging Face id
+print(surgkit.evaluate(env, policy, episodes=50).summary())
 ```
 
-- **One interface.** Every simulator is a `SurgEnv` with the same observation
-  (`images` / `state` / `instruction`), action and episode conventions. Every
-  framework plays one of four roles: `Policy` (GR00T-H), `WorldModel`
-  (Cosmos-H), `Perception` (MONAI), `Agent` (Biomni).
-- **No dependency conflicts.** Each backend stays in its own environment;
-  SurgKit starts it as a worker process and passes arrays across. The core
-  needs only NumPy. A simulator on Python 3.12, a model on Python 3.10 and
-  your script can run together, on one machine or several.
-- **Evaluation you can publish.** Shared seeds across policies, Wilson
-  intervals, paired tests with multiple-comparison correction, resumable and
-  shardable benchmark grids from a TOML file, and reference policies
-  (`oracle`, `random`, `zero`) for every table.
-- **The same stress tests everywhere.** Sensor noise, occlusion, action noise
-  and delay are defined once and apply to any simulator.
-- **Extensible.** A new simulator or model is one file and one registry entry;
-  it can live in your own package.
+Every simulator and model below is labelled *verified* (run for real),
+*adapter* (written, not yet run on the real thing) or *catalogued* (listed,
+no adapter yet).
 
 
-## Installation
+## Simulation
+
+**[docs/simulation.md](docs/simulation.md)**: installing each simulator, its
+tasks, how success is defined, stress tests (sensor noise, occlusion, action
+noise and delay) that work in all of them, and adding a simulator.
+
+| Simulator | Tasks | Status |
+|---|---|---|
+| SurRoL | 10 | verified on a real installation |
+| ORBIT-Surgical | 54 | adapter |
+| SonoGym | 3 | adapter |
+| Isaac for Healthcare | 13 | adapter, experimental |
+
+
+## Datasets
+
+**[docs/dataset.md](docs/dataset.md)**: browsing and partially downloading
+Open-H, what its sub-datasets look like inside, LeRobot datasets, recording
+your own, and open-loop evaluation against recorded actions.
+
+| Dataset | Content | Status |
+|---|---|---|
+| [Open-H-Embodiment](https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-Open-H-Embodiment) | 165 sub-datasets, 123,397 episodes, 774 hours of surgical, ultrasound and endoscopy robot data | verified on samples of four sub-datasets |
+| Any LeRobot v2.x dataset | a local folder in LeRobot format (v3 is not read yet) | same reader as Open-H |
+| Your own recordings | episodes of any policy in any supported simulator | tested on the built-in toy tasks |
 
 ```bash
-git clone -b toolkit https://github.com/AIGeeksGroup/SurgKit.git
-cd SurgKit
-pip install -e .            # needs only NumPy; Python 3.8+
-surgkit doctor              # what is usable here, and how to enable the rest
+surgkit open-h list --robot dvrk
+surgkit open-h download Surgical/hamlyn/tissue_lifting --dest data/open-h --episodes 2
+surgkit openloop Surgical/hamlyn/tissue_lifting --open-h data/open-h --policy zero --policy mean-action
 ```
 
-Simulators and frameworks are installed separately, each in its own
-environment, and SurgKit is told where they are. For example SurRoL:
 
-```bash
-git clone -b main https://github.com/med-air/SurRoL.git
-python3.10 -m venv ~/envs/surrol && ~/envs/surrol/bin/pip install -U pip
-~/envs/surrol/bin/pip install -e ./SurRoL "numpy<2"
-export SURGKIT_SURROL_PYTHON=~/envs/surrol/bin/python
-```
+## Foundation models
 
-All backends: [docs/backends.md](docs/backends.md).
+**[docs/foundation_models.md](docs/foundation_models.md)**: what each model
+does and needs, how to connect it to a simulator or a dataset, and what such
+an experiment does and does not show.
+
+| Model | Role | Status |
+|---|---|---|
+| GR00T-H N1.7, GR00T-H (N1.6) | policy | adapter |
+| Cosmos-H-Surgical-Simulator | world model | adapter |
+| Cosmos-H-Dreams, Cosmos3-H-Dreams, Cosmos3-H-Embodied-Nano, Cosmos-H-Surgical | world models, video | catalogued |
 
 
-## Quick start
+## Vision tools
 
-Without installing any simulator (a built-in toy task stands in):
+**[docs/vision_tools.md](docs/vision_tools.md)**: every model with its
+licence, environment, usage, measured cost, and caveats.
 
-```bash
-surgkit list tasks                                  # 82 tasks across the simulators
-surgkit run toy/PickLift-v0 --policy oracle --episodes 20
-python examples/01_quickstart.py
-```
+### NVIDIA models
 
-With SurRoL:
+From the [NVIDIA medtech open models](https://huggingface.co/collections/nvidia/medtech-open-models), loaded by Hugging Face id.
 
-```bash
-surgkit run surrol/NeedlePick-v0 --policy oracle --episodes 20 --record runs/demo
-surgkit bench configs/benchmarks/surrol_baselines.toml     # 10 tasks × 3 reference policies
-surgkit summary runs/surrol-baselines
-```
-
-A perception model on a simulator camera, across three environments:
+| Model | Does | Status |
+|---|---|---|
+| NV-Segment-CT | segments 132 structures in CT, by name or by click | **verified** on the released weights |
+| NV-Reason-CT | answers questions about a CT scan and writes reports | **verified** on the released weights |
+| Cosmos-Tokenizer-Surg | turns surgical video frames into tokens and back | **verified** on the released weights |
+| NV-Segment-CTMR, NV-Reason-CXR-3B | CT/MR segmentation, chest X-ray reasoning | adapter (non-commercial weights) |
+| NV-Generate-CT / -MR / -MR-Brain, NV-Raw2insights-MRI, NV-Raw2Insights-US | image generation, raw-signal reconstruction | catalogued |
 
 ```python
-env = surgkit.make("surrol/NeedlePick-v0")                       # PyBullet environment
-segmenter = surgkit.load("monai", bundle="endoscopic_tool_segmentation")   # PyTorch environment
-env = surgkit.wrappers.PerceptionOverlay(env, segmenter, camera="scene")
-obs, _ = env.reset(seed=0)        # obs["images"] now also has "scene.mask"
+seg = surgkit.load("nvidia/NV-Segment-CT")
+mask = seg.predict("scan.nii.gz", labels=["spleen", "liver"])["mask"]
+
+ct = surgkit.load("nvidia/NV-Reason-CT")
+print(ct.ask("scan.nii.gz", "Write a structured abdominal CT report.", region="abdomen").text)
 ```
 
-More in [`examples/`](examples):
+### MONAI models
 
-| Example | Shows |
-|---|---|
-| `01_quickstart.py` | the whole interface on a toy task |
-| `02_surrol_evaluate.py` | two policies on the same SurRoL episodes, with a paired test |
-| `03_perception_on_simulator.py` | SurRoL → MONAI, three environments in one script |
-| `04_custom_policy.py` | your own policy under perturbations |
-| `05_world_model_env.py` | rolling a policy out inside a world model |
-| `06_groot_h_policy.py` | template for a GR00T-H checkpoint in a simulator |
-| `07_add_a_simulator.py` | adding a simulator in one file |
-
-
-## Status
-
-| Backend | Role | Status |
+| Model | Does | Status |
 |---|---|---|
-| SurRoL | simulator | verified on a real installation, all 10 tasks |
-| MONAI | perception | verified on a real installation (Model Zoo bundle) |
-| ORBIT-Surgical | simulator | adapter written from source, tested against a stand-in |
-| SonoGym | simulator | adapter written from source, tested against a stand-in |
-| Isaac for Healthcare | simulator | adapter written from source, tested against a stand-in; experimental |
-| GR00T-H | policy | adapter written from source, tested against a stand-in server speaking its protocol |
-| Cosmos-H-Surgical-Simulator | world model | adapter written from source, tested against a stand-in |
-| Biomni | agent | adapter written from source, tested against a stand-in |
+| Any MONAI Model Zoo bundle | segmentation and other tasks on 2-D camera frames and 3-D volumes | **verified** with two bundles (`endoscopic_tool_segmentation`, `spleen_ct_segmentation`) |
 
-"Tested against a stand-in" means the adapter has not yet been run against
-the real backend. Details and caveats per backend are in
-[docs/backends.md](docs/backends.md#verification-status).
+```python
+tools = surgkit.load("monai", bundle="endoscopic_tool_segmentation")
+mask = tools.predict(frame)["mask"]               # frame: uint8 (H, W, 3)
+```
 
 
-## Documentation
+## Agent tools
 
-- [docs/backends.md](docs/backends.md): installing each backend and telling SurgKit where it is
-- [docs/architecture.md](docs/architecture.md): the interface, the process bridge and the reasons behind them
-- [docs/evaluation.md](docs/evaluation.md): benchmarks, statistics and a reporting checklist
+**[docs/agent_tools.md](docs/agent_tools.md)**: setup, the SurgKit skill,
+safety (agents execute model-written commands), and what an agent's answer
+is worth.
+
+| Agent | What it is | Status |
+|---|---|---|
+| [pi](https://github.com/earendil-works/pi) | open-source agent harness; ships here with a SurgKit skill so it can run simulators, models and evaluations for you | verified against the real program with a scripted model |
+| [Biomni](https://biomni.stanford.edu/) | general-purpose biomedical research agent | adapter |
 
 ```bash
-pip install -e ".[dev]" && pytest        # 152 tests; the 20 that need a real backend are skipped unless one is reachable
+surgkit agent pi "Compare the oracle and random policies on toy/PickLift-v0 over 50 episodes."
 ```
+
+
+## More documentation
+
+- [docs/evaluation.md](docs/evaluation.md): benchmarks, statistics and a reporting checklist
+- [docs/architecture.md](docs/architecture.md): the interface, the process bridge, and how to add a simulator or model
+- [examples/](examples): runnable scripts, from a toy task to a world-model rollout

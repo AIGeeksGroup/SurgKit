@@ -8,6 +8,7 @@ role           class                       what it does
 policy         :class:`Policy`             observation -> action (or action chunk)
 world_model    :class:`WorldModel`         frames + actions -> future frames
 perception     :class:`Perception`         image or volume -> named arrays
+reasoner       :class:`Reasoner`           image or volume + question -> text
 agent          :class:`Agent`              task in words -> answer and log
 =============  ==========================  ======================================
 
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 import abc
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Union
 
 import numpy as np
 
@@ -28,7 +29,12 @@ from ..types import EnvSpec, Observation
 if TYPE_CHECKING:  # pragma: no cover
     from ..simulators.base import SurgEnv
 
-ROLES = ("policy", "world_model", "perception", "agent")
+ROLES = ("policy", "world_model", "perception", "reasoner", "agent")
+
+#: What perception models and reasoners accept as their image: an array, or
+#: the path of an image or volume file.  A file carries what an array cannot
+#: (voxel spacing, orientation), so medical volumes are best given as paths.
+ImageInput = Union[np.ndarray, str]
 
 
 class Framework(abc.ABC):
@@ -108,8 +114,53 @@ class Perception(Framework):
     role = "perception"
 
     @abc.abstractmethod
-    def predict(self, image: np.ndarray, **kwargs: Any) -> Dict[str, np.ndarray]:
-        """Run the model on one image ``(H, W, 3)`` or volume ``(D, H, W)``."""
+    def predict(self, image: ImageInput, **kwargs: Any) -> Dict[str, np.ndarray]:
+        """Run the model on one image ``(H, W, 3)`` or volume ``(D, H, W)``.
+
+        Adapters for volumetric models also accept the path of a volume file
+        (NIfTI); see :data:`ImageInput`.
+        """
+
+
+@dataclass
+class Answer:
+    """What a reasoner said about one image.
+
+    ``text`` is the answer proper.  ``reasoning`` holds the model's visible
+    chain of thought where it produces one, and ``raw`` the undivided output.
+    """
+
+    text: str
+    reasoning: str = ""
+    raw: str = ""
+    extras: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "text": self.text,
+            "reasoning": self.reasoning,
+            "raw": self.raw,
+            "extras": dict(self.extras),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "Answer":
+        return cls(
+            text=str(data.get("text", "")),
+            reasoning=str(data.get("reasoning", "")),
+            raw=str(data.get("raw", "")),
+            extras=dict(data.get("extras", {})),
+        )
+
+
+class Reasoner(Framework):
+    """Answers a question in words about an image or a volume."""
+
+    role = "reasoner"
+
+    @abc.abstractmethod
+    def ask(self, image: ImageInput, question: str, **kwargs: Any) -> Answer:
+        """Answer ``question`` about ``image`` (an array or a file path)."""
 
 
 @dataclass

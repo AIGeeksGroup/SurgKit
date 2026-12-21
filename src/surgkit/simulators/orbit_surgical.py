@@ -3,7 +3,7 @@
 Written against upstream commit ``6e47534`` (2024-12-16), which targets Isaac
 Sim 4.1 and Isaac Lab 1.x (the ``omni.isaac.lab`` namespace).  It has not been
 ported to Isaac Lab 2, so it needs its own environment; see
-``docs/backends.md``.
+``docs/simulation.md``.
 
 Notes on what upstream does and does not provide:
 

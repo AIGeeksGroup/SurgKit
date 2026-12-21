@@ -1,0 +1,4900 @@
+{
+ "dataset": "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
+ "license": "CC-BY-4.0",
+ "snapshot": "2026-12-20",
+ "note": "Generated from each sub-dataset's meta/info.json. Counts are those the metadata declares.",
+ "subdatasets": [
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/find_greater_curvature",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 462,
+   "frames": 107488,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/find_lesser_curvature",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 200,
+   "frames": 61997,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/find_pyloric_antrum",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 204,
+   "frames": 28731,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/track_orange_lesion",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 156,
+   "frames": 33345,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/track_small_round_nodule",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 722,
+   "frames": 249461,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/cuhk/openh_dataset_full/track_white_oval_roi",
+   "category": "Endoscopy",
+   "institution": "cuhk",
+   "robot_type": "custom_robot_2motors",
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 414,
+   "frames": 98908,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endo\u4e09"
+   ],
+   "actions": {
+    "action": 2
+   },
+   "states": {
+    "observation.state": 13
+   },
+   "instruction_feature": "language_instruction"
+  },
+  {
+   "path": "Endoscopy/jhu/imerse/endosrt/endosrt",
+   "category": "Endoscopy",
+   "institution": "jhu",
+   "robot_type": "softrobot",
+   "lerobot_version": "v2.1",
+   "fps": 25,
+   "episodes": 2047,
+   "frames": 193203,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.fluoro_image",
+    "observation.goal_image"
+   ],
+   "actions": {
+    "action": 3
+   },
+   "states": {
+    "observation.state": 3
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Endoscopy/ut_austin/arts_lab/colonoscope_lerobot",
+   "category": "Endoscopy",
+   "institution": "ut_austin",
+   "robot_type": "cobra_colonoscope",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 1894,
+   "frames": 2095587,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 4
+   },
+   "states": {
+    "observation.ndi_cartesian_absolute": 7,
+    "observation.ndi_cartesian_relative": 6,
+    "observation.state": 3
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/cholecystectomy",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 4792,
+   "frames": 16999777,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 100
+   },
+   "states": {
+    "observation.state": 100
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/dry_box",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 480,
+   "frames": 1677540,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 32
+   },
+   "states": {
+    "observation.state": 32
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/hysterectomy",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 7432,
+   "frames": 26374851,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 100
+   },
+   "states": {
+    "observation.state": 100
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/inguinal_hernia",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 7286,
+   "frames": 25807467,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 100
+   },
+   "states": {
+    "observation.state": 100
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/peg_transfer",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 216,
+   "frames": 762828,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 70
+   },
+   "states": {
+    "observation.state": 70
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/cmr_surgical/prostatectomy",
+   "category": "Surgical",
+   "institution": "cmr_surgical",
+   "robot_type": "versius",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 10329,
+   "frames": 36516224,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 100
+   },
+   "states": {
+    "observation.state": 100
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/knot_tying",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 49,
+   "frames": 30222,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/needle_grasp_and_handover",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 137,
+   "frames": 46582,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/peg_transfer",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 317,
+   "frames": 102187,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/suturing_1",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 180,
+   "frames": 100067,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/suturing_2",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 186,
+   "frames": 251355,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/tissue_lifting",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 15,
+   "episodes": 75,
+   "frames": 8180,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/hamlyn/tissue_retraction",
+   "category": "Surgical",
+   "institution": "hamlyn",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 75,
+   "frames": 14160,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.wrist_left",
+    "observation.images.wrist_right"
+   ],
+   "actions": {
+    "action": 16,
+    "action.cartesian_absolute": 16,
+    "action.joint_positions": 14
+   },
+   "states": {
+    "observation.meta.left_arm_tpv_cali_mtx": 7,
+    "observation.meta.right_arm_tpv_cali_mtx": 7,
+    "observation.state": 16,
+    "observation.state.left_arm_cartesian": 8,
+    "observation.state.left_arm_joint": 7,
+    "observation.state.right_arm_cartesian": 8,
+    "observation.state.right_arm_joint": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/imerse/cao_cautery_combined",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 783,
+   "frames": 52748,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/nephfat/nephfat",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 2112,
+   "frames": 494525,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/srt_needle_pickup_handover",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 240,
+   "frames": 58305,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/srt_tissue_lift",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 225,
+   "frames": 27487,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/srth_porcine_chole",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 14836,
+   "frames": 1878393,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/star_il/star_il",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 512,
+   "frames": 216140,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.wrist.left"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 8
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/suturebot",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 1452,
+   "frames": 516334,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/imerse/wound_closure/point_labeled/fausto_0_1_jesse_0_1_2_labeled",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 216,
+   "frames": 1883971,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/lcsr/arcade/cautery",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 22,
+   "frames": 5288,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/lcsr/arcade/cholecystectomy",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 750,
+   "frames": 181021,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 16
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/jhu/lcsr/miracle/needle_pick_up",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 15,
+   "episodes": 1,
+   "frames": 291,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 39
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/miracle/needle_regrasp",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 15,
+   "episodes": 1,
+   "frames": 300,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 39
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/miracle/prepare_to_pierce",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 15,
+   "episodes": 2,
+   "frames": 582,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 39
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-multitask/P1",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 555,
+   "frames": 39056,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.ecm.pose.orientation.w": 1,
+    "action.ecm.pose.orientation.x": 1,
+    "action.ecm.pose.orientation.y": 1,
+    "action.ecm.pose.orientation.z": 1,
+    "action.ecm.pose.position.x": 1,
+    "action.ecm.pose.position.y": 1,
+    "action.ecm.pose.position.z": 1,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm1.pose.orientation.w": 1,
+    "action.psm1.pose.orientation.x": 1,
+    "action.psm1.pose.orientation.y": 1,
+    "action.psm1.pose.orientation.z": 1,
+    "action.psm1.pose.position.x": 1,
+    "action.psm1.pose.position.y": 1,
+    "action.psm1.pose.position.z": 1,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6,
+    "action.psm2.pose.orientation.w": 1,
+    "action.psm2.pose.orientation.x": 1,
+    "action.psm2.pose.orientation.y": 1,
+    "action.psm2.pose.orientation.z": 1,
+    "action.psm2.pose.position.x": 1,
+    "action.psm2.pose.position.y": 1,
+    "action.psm2.pose.position.z": 1
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-multitask/P2",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 128,
+   "frames": 12877,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.ecm.pose.orientation.w": 1,
+    "action.ecm.pose.orientation.x": 1,
+    "action.ecm.pose.orientation.y": 1,
+    "action.ecm.pose.orientation.z": 1,
+    "action.ecm.pose.position.x": 1,
+    "action.ecm.pose.position.y": 1,
+    "action.ecm.pose.position.z": 1,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm1.pose.orientation.w": 1,
+    "action.psm1.pose.orientation.x": 1,
+    "action.psm1.pose.orientation.y": 1,
+    "action.psm1.pose.orientation.z": 1,
+    "action.psm1.pose.position.x": 1,
+    "action.psm1.pose.position.y": 1,
+    "action.psm1.pose.position.z": 1,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6,
+    "action.psm2.pose.orientation.w": 1,
+    "action.psm2.pose.orientation.x": 1,
+    "action.psm2.pose.orientation.y": 1,
+    "action.psm2.pose.orientation.z": 1,
+    "action.psm2.pose.position.x": 1,
+    "action.psm2.pose.position.y": 1,
+    "action.psm2.pose.position.z": 1
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-multitask/P3",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 378,
+   "frames": 5907,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.ecm.pose.orientation.w": 1,
+    "action.ecm.pose.orientation.x": 1,
+    "action.ecm.pose.orientation.y": 1,
+    "action.ecm.pose.orientation.z": 1,
+    "action.ecm.pose.position.x": 1,
+    "action.ecm.pose.position.y": 1,
+    "action.ecm.pose.position.z": 1,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm1.pose.orientation.w": 1,
+    "action.psm1.pose.orientation.x": 1,
+    "action.psm1.pose.orientation.y": 1,
+    "action.psm1.pose.orientation.z": 1,
+    "action.psm1.pose.position.x": 1,
+    "action.psm1.pose.position.y": 1,
+    "action.psm1.pose.position.z": 1,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6,
+    "action.psm2.pose.orientation.w": 1,
+    "action.psm2.pose.orientation.x": 1,
+    "action.psm2.pose.orientation.y": 1,
+    "action.psm2.pose.orientation.z": 1,
+    "action.psm2.pose.position.x": 1,
+    "action.psm2.pose.position.y": 1,
+    "action.psm2.pose.position.z": 1
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-multitask/P4",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 361,
+   "frames": 7267,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.ecm.pose.orientation.w": 1,
+    "action.ecm.pose.orientation.x": 1,
+    "action.ecm.pose.orientation.y": 1,
+    "action.ecm.pose.orientation.z": 1,
+    "action.ecm.pose.position.x": 1,
+    "action.ecm.pose.position.y": 1,
+    "action.ecm.pose.position.z": 1,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm1.pose.orientation.w": 1,
+    "action.psm1.pose.orientation.x": 1,
+    "action.psm1.pose.orientation.y": 1,
+    "action.psm1.pose.orientation.z": 1,
+    "action.psm1.pose.position.x": 1,
+    "action.psm1.pose.position.y": 1,
+    "action.psm1.pose.position.z": 1,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6,
+    "action.psm2.pose.orientation.w": 1,
+    "action.psm2.pose.orientation.x": 1,
+    "action.psm2.pose.orientation.y": 1,
+    "action.psm2.pose.orientation.z": 1,
+    "action.psm2.pose.position.x": 1,
+    "action.psm2.pose.position.y": 1,
+    "action.psm2.pose.position.z": 1
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-stitch-coldcut/P1",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 578,
+   "frames": 53114,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-stitch-coldcut/P2",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 313,
+   "frames": 32426,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/jhu/lcsr/smarts/SurgSync-stitch-coldcut/P3",
+   "category": "Surgical",
+   "institution": "jhu",
+   "robot_type": "dVRK-Si",
+   "lerobot_version": "v2.1",
+   "fps": 10,
+   "episodes": 196,
+   "frames": 17485,
+   "chunks_size": 100,
+   "data_path": "data/case-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/case-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_side_view",
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action.ecm.joint_effort": 4,
+    "action.ecm.joint_position": 4,
+    "action.ecm.joint_velocity": 4,
+    "action.psm1.gripper": 1,
+    "action.psm1.joint_effort": 6,
+    "action.psm1.joint_position": 6,
+    "action.psm1.joint_velocity": 6,
+    "action.psm2.gripper": 1,
+    "action.psm2.joint_effort": 6,
+    "action.psm2.joint_position": 6,
+    "action.psm2.joint_velocity": 6
+   },
+   "states": {
+    "observation.cartesian_state.ecm.local_pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.local_pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.local_pose.position.x": 1,
+    "observation.cartesian_state.ecm.local_pose.position.y": 1,
+    "observation.cartesian_state.ecm.local_pose.position.z": 1,
+    "observation.cartesian_state.ecm.pose.orientation.w": 1,
+    "observation.cartesian_state.ecm.pose.orientation.x": 1,
+    "observation.cartesian_state.ecm.pose.orientation.y": 1,
+    "observation.cartesian_state.ecm.pose.orientation.z": 1,
+    "observation.cartesian_state.ecm.pose.position.x": 1,
+    "observation.cartesian_state.ecm.pose.position.y": 1,
+    "observation.cartesian_state.ecm.pose.position.z": 1,
+    "observation.cartesian_state.ecm.twist.angular.x": 1,
+    "observation.cartesian_state.ecm.twist.angular.y": 1,
+    "observation.cartesian_state.ecm.twist.angular.z": 1,
+    "observation.cartesian_state.ecm.twist.linear.x": 1,
+    "observation.cartesian_state.ecm.twist.linear.y": 1,
+    "observation.cartesian_state.ecm.twist.linear.z": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.local_pose.position.x": 1,
+    "observation.cartesian_state.psm1.local_pose.position.y": 1,
+    "observation.cartesian_state.psm1.local_pose.position.z": 1,
+    "observation.cartesian_state.psm1.pose.orientation.w": 1,
+    "observation.cartesian_state.psm1.pose.orientation.x": 1,
+    "observation.cartesian_state.psm1.pose.orientation.y": 1,
+    "observation.cartesian_state.psm1.pose.orientation.z": 1,
+    "observation.cartesian_state.psm1.pose.position.x": 1,
+    "observation.cartesian_state.psm1.pose.position.y": 1,
+    "observation.cartesian_state.psm1.pose.position.z": 1,
+    "observation.cartesian_state.psm1.twist.angular.x": 1,
+    "observation.cartesian_state.psm1.twist.angular.y": 1,
+    "observation.cartesian_state.psm1.twist.angular.z": 1,
+    "observation.cartesian_state.psm1.twist.linear.x": 1,
+    "observation.cartesian_state.psm1.twist.linear.y": 1,
+    "observation.cartesian_state.psm1.twist.linear.z": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.local_pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.local_pose.position.x": 1,
+    "observation.cartesian_state.psm2.local_pose.position.y": 1,
+    "observation.cartesian_state.psm2.local_pose.position.z": 1,
+    "observation.cartesian_state.psm2.pose.orientation.w": 1,
+    "observation.cartesian_state.psm2.pose.orientation.x": 1,
+    "observation.cartesian_state.psm2.pose.orientation.y": 1,
+    "observation.cartesian_state.psm2.pose.orientation.z": 1,
+    "observation.cartesian_state.psm2.pose.position.x": 1,
+    "observation.cartesian_state.psm2.pose.position.y": 1,
+    "observation.cartesian_state.psm2.pose.position.z": 1,
+    "observation.cartesian_state.psm2.twist.angular.x": 1,
+    "observation.cartesian_state.psm2.twist.angular.y": 1,
+    "observation.cartesian_state.psm2.twist.angular.z": 1,
+    "observation.cartesian_state.psm2.twist.linear.x": 1,
+    "observation.cartesian_state.psm2.twist.linear.y": 1,
+    "observation.cartesian_state.psm2.twist.linear.z": 1,
+    "observation.meta.psm1.robot_rate": 1,
+    "observation.meta.psm2.robot_rate": 1,
+    "observation.meta.ros_time_nsec": 1,
+    "observation.meta.ros_time_sec": 1,
+    "observation.meta.time_tolerance_ms": 1,
+    "observation.state.ecm.joint_effort": 4,
+    "observation.state.ecm.joint_position": 4,
+    "observation.state.ecm.joint_velocity": 4,
+    "observation.state.psm1.gripper": 1,
+    "observation.state.psm1.joint_effort": 6,
+    "observation.state.psm1.joint_position": 6,
+    "observation.state.psm1.joint_velocity": 6,
+    "observation.state.psm2.gripper": 1,
+    "observation.state.psm2.joint_effort": 6,
+    "observation.state.psm2.joint_position": 6,
+    "observation.state.psm2.joint_velocity": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/moon_surgical/moon_laparoscopic_assistant",
+   "category": "Surgical",
+   "institution": "moon_surgical",
+   "robot_type": "surgical_robot",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 65,
+   "frames": 12020,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.scope",
+    "observation.images.topcam"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.state": 18
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/obuda/frs_dome_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 102,
+   "frames": 141078,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/needlethreading_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 196,
+   "frames": 103067,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/needlethreading_2",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 204,
+   "frames": 102221,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/pegtransfer_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 216,
+   "frames": 134832,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/pegtransfer_2",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 184,
+   "frames": 78140,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/pork_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 318,
+   "frames": 165486,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/rollercoaster_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 95,
+   "frames": 130268,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/seaspike_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 207,
+   "frames": 89269,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/seaspike_2",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 153,
+   "frames": 67658,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/seaspike_3",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 219,
+   "frames": 102948,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/obuda/skinphantom_1",
+   "category": "Surgical",
+   "institution": "obuda",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 106,
+   "frames": 41979,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right",
+    "observation.images.realsense.color",
+    "observation.images.realsense.depth",
+    "observation.images.wrist.left",
+    "observation.images.wrist.right"
+   ],
+   "actions": {
+    "action": 23
+   },
+   "states": {
+    "observation.meta.suj": 21,
+    "observation.state": 23
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/polyu/openh_dataset_full",
+   "category": "Surgical",
+   "institution": "polyu",
+   "robot_type": "msr_surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 11520,
+   "frames": 5760000,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.main"
+   ],
+   "actions": {
+    "action": 11
+   },
+   "states": {
+    "observation.cartesian_state": 7,
+    "observation.state": 10
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/rob_surgical/all_merged_data",
+   "category": "Surgical",
+   "institution": "rob_surgical",
+   "robot_type": "bitrack",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 6,
+   "frames": 1003887,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 24
+   },
+   "states": {
+    "observation.end_effector_state": 24,
+    "observation.state": 35
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/expert_demonstrations",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 25,
+   "episodes": 5454,
+   "frames": 603054,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.normals",
+    "observation.images.optical_flow",
+    "observation.images.segmentation"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/nonexpert_failure",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 126,
+   "frames": 17622,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.normals",
+    "observation.images.optical_flow",
+    "observation.images.segmentation"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/nonexpert_full_modalities",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 6156,
+   "frames": 713070,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.normals",
+    "observation.images.optical_flow",
+    "observation.images.segmentation"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/nonexpert_partial_modalities",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 666,
+   "frames": 58752,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.normals",
+    "observation.images.optical_flow"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/nonexpert_recovery",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 126,
+   "frames": 20376,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.normals",
+    "observation.images.optical_flow",
+    "observation.images.segmentation"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/sanoscience/sanoscience_v1_2_merged/nonexpert_stereo",
+   "category": "Surgical",
+   "institution": "sanoscience",
+   "robot_type": "xr-simulated",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 1602,
+   "frames": 179640,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.normals",
+    "observation.images.segmentation"
+   ],
+   "actions": {
+    "action": 64,
+    "action.camera_absolute": 32,
+    "action.cartesian_absolute": 32,
+    "action.joint_positions": 48
+   },
+   "states": {
+    "observation.state": 64,
+    "observation.state.joint_positions": 48,
+    "observation.state.joint_velocities": 48
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/semaphor/open_h_semaphor",
+   "category": "Surgical",
+   "institution": "semaphor",
+   "robot_type": "manual_suturing",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 535,
+   "frames": 47050,
+   "chunks_size": 535,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.cam_0",
+    "observation.images.cam_1",
+    "observation.images.cam_2"
+   ],
+   "actions": {
+    "action": 12
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/stanford/collaborative_haptics_and_robotics_in_medicine_lab/real_robot_dvrk/needle_transfer",
+   "category": "Surgical",
+   "institution": "stanford",
+   "robot_type": "daVinci Surgical Robot",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 700,
+   "frames": 313882,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_left",
+    "observation.images.camera_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 26
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/stanford/collaborative_haptics_and_robotics_in_medicine_lab/real_robot_dvrk/peg_transfer",
+   "category": "Surgical",
+   "institution": "stanford",
+   "robot_type": "daVinci Surgical Robot",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 598,
+   "frames": 268729,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_left",
+    "observation.images.camera_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 26
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/stanford/collaborative_haptics_and_robotics_in_medicine_lab/real_robot_dvrk/tissue_retraction",
+   "category": "Surgical",
+   "institution": "stanford",
+   "robot_type": "daVinci Surgical Robot",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 698,
+   "frames": 291826,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_left",
+    "observation.images.camera_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 26
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/stanford/collaborative_haptics_and_robotics_in_medicine_lab/simulation/block_transfer_sim_lerobot_1_28",
+   "category": "Surgical",
+   "institution": "stanford",
+   "robot_type": "daVinci Surgical Robot",
+   "lerobot_version": "v2.1",
+   "fps": 19,
+   "episodes": 500,
+   "frames": 236968,
+   "chunks_size": null,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_left",
+    "observation.images.camera_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 26
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/stanford/collaborative_haptics_and_robotics_in_medicine_lab/simulation/needle_transfer_sim_lerobot_1_28",
+   "category": "Surgical",
+   "institution": "stanford",
+   "robot_type": "daVinci Surgical Robot",
+   "lerobot_version": "v2.1",
+   "fps": 19,
+   "episodes": 500,
+   "frames": 229232,
+   "chunks_size": null,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.camera_left",
+    "observation.images.camera_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 26
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/tud/260131_tundra_dataset/endoscope_guidance",
+   "category": "Surgical",
+   "institution": "tud",
+   "robot_type": "ur5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 50,
+   "frames": 56484,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.laparoscope_left",
+    "observation.images.laparoscope_right"
+   ],
+   "actions": {
+    "action": 4
+   },
+   "states": {
+    "observation.state": 35
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/tud/260131_tundra_dataset/grasping_retraction",
+   "category": "Surgical",
+   "institution": "tud",
+   "robot_type": "ur5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 146,
+   "frames": 47753,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.laparoscope_left",
+    "observation.images.laparoscope_right"
+   ],
+   "actions": {
+    "action": 5
+   },
+   "states": {
+    "observation.state": 40
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/turin/mitic_lerobot_ex_vivo",
+   "category": "Surgical",
+   "institution": "turin",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 799,
+   "frames": 388690,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/turin/mitic_lerobot_plastic_pad",
+   "category": "Surgical",
+   "institution": "turin",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 550,
+   "frames": 149846,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/turin/mitic_lerobot_plastic_pad_3dmed",
+   "category": "Surgical",
+   "institution": "turin",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 370,
+   "frames": 243229,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/turin/mitic_lerobot_plastic_tube",
+   "category": "Surgical",
+   "institution": "turin",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 480,
+   "frames": 216070,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope.left",
+    "observation.images.endoscope.right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/ubc/gauzecutting_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30.378538111655125,
+   "episodes": 234,
+   "frames": 75277,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/knottying_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 29.924687147729056,
+   "episodes": 523,
+   "frames": 75840,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.gaze",
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/needlepassing_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 29.490624011249782,
+   "episodes": 685,
+   "frames": 70915,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.gaze",
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/pegtransfering_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30.381398717902286,
+   "episodes": 550,
+   "frames": 14305,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.gaze",
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/pickandplace_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30.382279012828594,
+   "episodes": 702,
+   "frames": 35681,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.gaze",
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/suturing_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 29.73966561254733,
+   "episodes": 606,
+   "frames": 103917,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.gaze",
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/wirechasing3d_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30.332183484115447,
+   "episodes": 523,
+   "frames": 41102,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ubc/wirechasing_merged",
+   "category": "Surgical",
+   "institution": "ubc",
+   "robot_type": "surgical",
+   "lerobot_version": "v2.1",
+   "fps": 30.058938195161105,
+   "episodes": 615,
+   "frames": 60042,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right",
+    "observation.images.side"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 1
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ucberkeley/debridement_lerobot",
+   "category": "Surgical",
+   "institution": "ucberkeley",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30.0,
+   "episodes": 589,
+   "frames": 221950,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 14,
+    "action.cartesian_state": 16
+   },
+   "states": {
+    "observation.cartesian_state": 16,
+    "observation.state": 14
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/ucsd/surgical_learning_dataset",
+   "category": "Surgical",
+   "institution": "ucsd",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 912,
+   "frames": 288604,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 62
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/ucsd/surgical_learning_dataset2",
+   "category": "Surgical",
+   "institution": "ucsd",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 200,
+   "frames": 26313,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 28
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/ucsd/surgical_learning_retraction_dataset3",
+   "category": "Surgical",
+   "institution": "ucsd",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 598,
+   "frames": 183622,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 54
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/ucsd/surgical_learning_retraction_failurecase",
+   "category": "Surgical",
+   "institution": "ucsd",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 299,
+   "frames": 66839,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.left",
+    "observation.images.right"
+   ],
+   "actions": {
+    "action": 16
+   },
+   "states": {
+    "observation.state": 54
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/uic/uic_crcd_lerobot",
+   "category": "Surgical",
+   "institution": "uic",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 60,
+   "episodes": 18,
+   "frames": 755891,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope_left",
+    "observation.images.endoscope_right"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.meta.ecm_local_setpoint_cp": 7,
+    "observation.meta.ecm_measured_js": 4,
+    "observation.meta.ecm_setpoint_cp": 7,
+    "observation.meta.mtml_gripper": 1,
+    "observation.meta.mtml_measured_cp": 7,
+    "observation.meta.mtml_measured_js": 7,
+    "observation.meta.mtmr_gripper": 1,
+    "observation.meta.mtmr_measured_cp": 7,
+    "observation.meta.mtmr_measured_js": 7,
+    "observation.meta.pedals": 3,
+    "observation.meta.psm1_local_setpoint_cp": 7,
+    "observation.meta.psm2_local_setpoint_cp": 7,
+    "observation.state": 14
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/utenn/benchtop_datasets_round2_with_part_seg",
+   "category": "Surgical",
+   "institution": "utenn",
+   "robot_type": "unknown",
+   "lerobot_version": null,
+   "fps": null,
+   "episodes": null,
+   "frames": null,
+   "chunks_size": null,
+   "data_path": null,
+   "video_path": null,
+   "cameras": [],
+   "actions": {},
+   "states": {},
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/utenn/surgical_video_datasets",
+   "category": "Surgical",
+   "institution": "utenn",
+   "robot_type": "davinci_xi",
+   "lerobot_version": "v2.1",
+   "fps": 30.0,
+   "episodes": 73,
+   "frames": 8183,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.color",
+    "observation.images.depth",
+    "observation.images.tool_segmentation"
+   ],
+   "actions": {
+    "action.label": 1
+   },
+   "states": {},
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/utenn/surgical_video_datasets_round2_with_part_seg",
+   "category": "Surgical",
+   "institution": "utenn",
+   "robot_type": "surgical_video",
+   "lerobot_version": null,
+   "fps": null,
+   "episodes": 101,
+   "frames": 8760,
+   "chunks_size": null,
+   "data_path": null,
+   "video_path": null,
+   "cameras": [
+    "observation.images.depth",
+    "observation.images.rgb",
+    "observation.images.tool_segmentation",
+    "observation.images.tool_segmentation_id"
+   ],
+   "actions": {
+    "action": 1
+   },
+   "states": {
+    "observation.state": 12
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Surgical/utenn/surgical_video_datasets_with_tip_pose",
+   "category": "Surgical",
+   "institution": "utenn",
+   "robot_type": "davinci_xi",
+   "lerobot_version": null,
+   "fps": 30.0,
+   "episodes": null,
+   "frames": null,
+   "chunks_size": null,
+   "data_path": null,
+   "video_path": null,
+   "cameras": [],
+   "actions": {},
+   "states": {},
+   "instruction_feature": null
+  },
+  {
+   "path": "Surgical/virtual_incision/150_episodes_mira_needle_lift",
+   "category": "Surgical",
+   "institution": "virtual_incision",
+   "robot_type": "mira",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 150,
+   "frames": 39463,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.state.camera_pose": 2,
+    "observation.state.joint_positions_left": 6,
+    "observation.state.joint_positions_right": 6
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/balgrist/sonogym_open_h_us_guidance_l1",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "kuka-med14",
+   "lerobot_version": "v2.1",
+   "fps": 120,
+   "episodes": 1024,
+   "frames": 183296,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.ee_state": 7,
+    "observation.state.joint_state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/sonogym_open_h_us_guidance_l2",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "kuka-med14",
+   "lerobot_version": "v2.1",
+   "fps": 120,
+   "episodes": 1024,
+   "frames": 183296,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.ee_state": 7,
+    "observation.state.joint_state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/sonogym_open_h_us_guidance_l3",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "kuka-med14",
+   "lerobot_version": "v2.1",
+   "fps": 120,
+   "episodes": 1024,
+   "frames": 183296,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.ee_state": 7,
+    "observation.state.joint_state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/sonogym_open_h_us_guidance_l4",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "kuka-med14",
+   "lerobot_version": "v2.1",
+   "fps": 120,
+   "episodes": 1024,
+   "frames": 183296,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.ee_state": 7,
+    "observation.state.joint_state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/sonogym_open_h_us_guidance_l5",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "kuka-med14",
+   "lerobot_version": "v2.1",
+   "fps": 120,
+   "episodes": 1024,
+   "frames": 183296,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.ee_state": 7,
+    "observation.state.joint_state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "us_image_corner",
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 60,
+   "frames": 90371,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full_2",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "us_image_corner",
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 12,
+   "frames": 20668,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full_2_synthetic_robot_2",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 12,
+   "frames": 20668,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.joint_pos": 7,
+    "observation.state.us_pose": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full_3",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": "us_image_corner",
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 18,
+   "frames": 24104,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full_3_synthetic_robot_2",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 18,
+   "frames": 24104,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.joint_pos": 7,
+    "observation.state.us_pose": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/balgrist/ultrabones_lerobot_dataset_full_synthetic_robot",
+   "category": "Ultrasound",
+   "institution": "balgrist",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 21,
+   "episodes": 60,
+   "frames": 90371,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state.joint_pos": 7,
+    "observation.state.us_pose": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/bernard_cheng/us_ppnr/needle_retrieval",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "panda",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 1649,
+   "frames": 838982,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.room_rgb_camera",
+    "observation.images.ultrasound",
+    "observation.images.wrist_camera_depth",
+    "observation.images.wrist_camera_rgb"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.meta.force_torque": 6,
+    "observation.meta.original_size_room_rgb_camera": 2,
+    "observation.meta.original_size_ultrasound": 2,
+    "observation.meta.original_size_wrist_camera_depth": 2,
+    "observation.meta.original_size_wrist_camera_rgb": 2,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.probe_from_img_cali_mtx": 16,
+    "observation.meta.probe_handeye_cali_mtx": 16,
+    "observation.meta.roomcam_cali_mtx_tracker_to_color": 7,
+    "observation.meta.tip_offset_mm": 3,
+    "observation.meta.wristcam_handeye_cali_mtx": 16,
+    "observation.state": 27
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/cuhk/bernard_cheng/us_ppnr/probe_placement",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "panda",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 861,
+   "frames": 333096,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.room_rgb_camera",
+    "observation.images.ultrasound",
+    "observation.images.wrist_camera_depth",
+    "observation.images.wrist_camera_rgb"
+   ],
+   "actions": {
+    "action": 14
+   },
+   "states": {
+    "observation.meta.force_torque": 6,
+    "observation.meta.original_size_room_rgb_camera": 2,
+    "observation.meta.original_size_ultrasound": 2,
+    "observation.meta.original_size_wrist_camera_depth": 2,
+    "observation.meta.original_size_wrist_camera_rgb": 2,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.probe_from_img_cali_mtx": 16,
+    "observation.meta.probe_handeye_cali_mtx": 16,
+    "observation.meta.roomcam_cali_mtx_tracker_to_color": 7,
+    "observation.meta.tip_offset_mm": 3,
+    "observation.meta.wristcam_handeye_cali_mtx": 16,
+    "observation.state": 27
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/cuhk/hongliang_ren/tracked_eus",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 25,
+   "episodes": 34,
+   "frames": 33425,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.endoscope",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state": 8
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/hongliang_ren/tracked_us",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "dvrk",
+   "lerobot_version": "v2.1",
+   "fps": 25,
+   "episodes": 30,
+   "frames": 7007,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 4,
+    "observation.state": 8
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/xiangyu_chu/bmt_insertion_dataset/bmt_insertion_dataset",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "UR5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 847,
+   "frames": 814451,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 12,
+    "action.left": 6,
+    "action.right": 6
+   },
+   "states": {
+    "observation.meta.base_cali_mtx": 6,
+    "observation.meta.needle_cali_mtx": 7,
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.state": 14,
+    "observation.state.left": 7,
+    "observation.state.right": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/xiangyu_chu/bmt_insertion_tumor_fishball_dataset/bmt_insertion_tumor_fishball_dataset",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "UR5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 414,
+   "frames": 401977,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 14,
+    "action.left": 7,
+    "action.right": 7
+   },
+   "states": {
+    "observation.meta.base_cali_mtx": 6,
+    "observation.meta.needle_cali_mtx": 7,
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.state": 12,
+    "observation.state.left": 6,
+    "observation.state.right": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/xiangyu_chu/bmt_insertion_vessel_dataset/bmt_insertion_vessel_dataset",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "UR5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 665,
+   "frames": 637649,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 14,
+    "action.left": 7,
+    "action.right": 7
+   },
+   "states": {
+    "observation.meta.base_cali_mtx": 6,
+    "observation.meta.needle_cali_mtx": 7,
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.state": 12,
+    "observation.state.left": 6,
+    "observation.state.right": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/xiangyu_chu/bmt_needle_insertion_dataset",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "UR5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 386,
+   "frames": 376835,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 12,
+    "action.left": 6,
+    "action.right": 6
+   },
+   "states": {
+    "observation.meta.base_cali_mtx": 6,
+    "observation.meta.needle_cali_mtx": 7,
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.state": 14,
+    "observation.state.left": 7,
+    "observation.state.right": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/cuhk/xiangyu_chu/bmt_tumor_grape_insertion_dataset/bmt_tumor_grape_insertion_dataset",
+   "category": "Ultrasound",
+   "institution": "cuhk",
+   "robot_type": "UR5e",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 99,
+   "frames": 107054,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 14,
+    "action.left": 7,
+    "action.right": 7
+   },
+   "states": {
+    "observation.meta.base_cali_mtx": 6,
+    "observation.meta.needle_cali_mtx": 7,
+    "observation.meta.prob_cali_mtx": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.state": 12,
+    "observation.state.left": 6,
+    "observation.state.right": 6
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.1",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6150,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.10",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6213,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.11",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6555,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.12",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5900,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.13",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7062,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.14",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5561,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.15",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6577,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.16",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6921,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.17",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6078,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.20",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6485,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.4",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5636,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.5",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6738,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.6",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7591,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.8",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6260,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/3Dircadb1.9",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6583,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1001",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6198,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1004",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6106,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1006",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6659,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1007",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5382,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1009",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5828,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1010",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7289,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1012",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6287,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1013",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6463,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1014",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6225,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1017",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6917,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1022",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6152,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1023",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7290,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1025",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6814,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1027",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5954,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1031",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6208,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1033",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 9120,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1035",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6864,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1038",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6436,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1039",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7057,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1041",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5964,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1042",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6611,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1043",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6302,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1045",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6107,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1046",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6133,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1049",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6187,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1050",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6014,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1051",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5893,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1053",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6162,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1054",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6600,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1056",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6284,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1058",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6623,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1060",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6351,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/CRLM-CT-1062",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 5651,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/hp001",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 7640,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/hp004",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6378,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/hkbu/ultravision_lab/hp005",
+   "category": "Ultrasound",
+   "institution": "hkbu",
+   "robot_type": null,
+   "lerobot_version": "v2.1",
+   "fps": 20,
+   "episodes": 132,
+   "frames": 6081,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/episode_{episode_index:06d}/{video_key}.mp4",
+   "cameras": [
+    "observation.images.ultrasound"
+   ],
+   "actions": {
+    "action": 7
+   },
+   "states": {
+    "observation.state": 7
+   },
+   "instruction_feature": null
+  },
+  {
+   "path": "Ultrasound/imfusion/imfusion_dataset/ImFusion_dataset",
+   "category": "Ultrasound",
+   "institution": "imfusion",
+   "robot_type": "franka",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 1644,
+   "frames": 559897,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound",
+    "observation.images.wrist_camera"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.end_effector_pose": 7,
+    "observation.flange_pose": 7,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.probe_tcp_to_flange_T": 16,
+    "observation.qpos": 7,
+    "observation.qvel": 7,
+    "observation.state": 7
+   },
+   "instruction_feature": "instruction.text"
+  },
+  {
+   "path": "Ultrasound/tum/computer_aided_medical_procedures_camp_lab/sonata_all",
+   "category": "Ultrasound",
+   "institution": "tum",
+   "robot_type": "panda",
+   "lerobot_version": "v2.1",
+   "fps": 30,
+   "episodes": 2397,
+   "frames": 633604,
+   "chunks_size": 1000,
+   "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+   "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+   "cameras": [
+    "observation.images.tpv_camera",
+    "observation.images.ultrasound",
+    "observation.images.wrist_camera"
+   ],
+   "actions": {
+    "action": 6
+   },
+   "states": {
+    "observation.meta.force_torque": 6,
+    "observation.meta.probe_acquisition_param": 6,
+    "observation.meta.probe_cali_mtx": 7,
+    "observation.meta.tpv_cali_mtx": 7,
+    "observation.meta.usimg_org_resolution": 2,
+    "observation.meta.wrist_cali_mtx": 7,
+    "observation.state": 7
+   },
+   "instruction_feature": "instruction.text"
+  }
+ ]
+}

@@ -10,16 +10,21 @@ from .benchmark import (
     summarize_results,
     write_summary,
 )
+from .openloop import OpenLoopEpisode, OpenLoopReport, evaluate_open_loop, mean_action_policy
 from .runner import EpisodeResult, EvalReport, Recorder, evaluate, rollout, save_video
 
 __all__ = [
     "BenchmarkConfig",
     "EpisodeResult",
     "EvalReport",
+    "OpenLoopEpisode",
+    "OpenLoopReport",
     "Recorder",
     "compare_policies",
     "evaluate",
+    "evaluate_open_loop",
     "format_table",
+    "mean_action_policy",
     "read_results",
     "rollout",
     "run_benchmark",

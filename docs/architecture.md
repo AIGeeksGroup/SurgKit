@@ -24,7 +24,7 @@ SurgKit addresses them with three layers, in the same order.
    │  3. eval      rollout · evaluate · benchmark · stats │   comparable results
    ├──────────────────────────────────────────────────────┤
    │  2. core      SurgEnv · Policy · WorldModel ·        │   one language
-   │               Perception · Agent · wrappers · specs  │
+   │               Perception · Reasoner · Agent · specs  │
    ├──────────────────────────────────────────────────────┤
    │  1. remote    worker processes · wire protocol       │   incompatible installs
    └───────┬──────────────┬──────────────┬────────────────┘
@@ -35,7 +35,7 @@ SurgKit addresses them with three layers, in the same order.
 ## Layer 1: one process per backend
 
 `surgkit.make("sonogym/…")` looks up where SonoGym lives (see
-[backends.md](backends.md#how-surgkit-finds-a-backend)). If that is another
+[quickstart.md](quickstart.md#telling-surgkit-where-a-backend-is)). If that is another
 interpreter, SurgKit starts `python -m surgkit.remote.worker` with it, waits
 for the worker to report its port, and returns a `RemoteEnv` proxy that
 implements the same `SurgEnv` interface as a local environment. Frameworks
@@ -120,8 +120,18 @@ A framework plays one role, and each role is one small interface:
 |---|---|---|
 | `Policy` | `act(obs) -> action or chunk` | GR00T-H; `oracle`, `random`, `zero` |
 | `WorldModel` | `generate(frames, actions) -> frames` | Cosmos-H-Surgical-Simulator |
-| `Perception` | `predict(image) -> {name: array}` | MONAI bundles |
-| `Agent` | `run(task) -> AgentResult` | Biomni |
+| `Perception` | `predict(image) -> {name: array}` | MONAI bundles, NV-Segment, Cosmos-Tokenizer-Surg |
+| `Reasoner` | `ask(image, question) -> Answer` | NV-Reason |
+| `Agent` | `run(task) -> AgentResult` | pi, Biomni |
+
+`Perception` and `Reasoner` take an array or the path of a file: a medical
+volume's spacing and orientation live in its file, so the file is what the
+model should be given. A path crosses the process bridge as text.
+
+A released checkpoint is loaded by its Hugging Face id
+(`surgkit.load("nvidia/NV-Segment-CT")`): the model catalogue
+(`surgkit.models`) maps the id to the adapter that runs it and records, per
+model, whether that adapter has been run on the real weights.
 
 Roles compose through the same two objects, environments and observations:
 
@@ -132,7 +142,8 @@ Roles compose through the same two objects, environments and observations:
   policy can be evaluated "in imagination" with the same code, seeds and
   statistics as in a physics simulator;
 - `surgkit_tools()` hands the task catalogue and the evaluation function to an
-  agent as callable tools.
+  agent as callable tools, and the bundled Agent Skill teaches a command-line
+  agent (pi) to drive the `surgkit` command.
 
 ### Wrappers
 

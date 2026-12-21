@@ -65,6 +65,10 @@ def framework_handlers(framework: Any) -> Dict[str, Callable[..., Any]]:
         handlers.update(
             predict=lambda image, **kwargs: protocol.sanitize(framework.predict(image, **kwargs))
         )
+    elif role == "reasoner":
+        handlers.update(
+            ask=lambda image, question, **kwargs: framework.ask(image, question, **kwargs).to_dict()
+        )
     elif role == "agent":
         handlers.update(run=lambda task, **kwargs: framework.run(task, **kwargs).to_dict())
     else:

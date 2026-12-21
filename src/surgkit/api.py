@@ -76,10 +76,17 @@ def load(
 ) -> Framework:
     """Create a framework adapter by name (``"groot-h"``, ``"monai"``, ...).
 
+    ``name`` may also be the Hugging Face id of a catalogued model
+    (``"nvidia/NV-Segment-CT"``; see :mod:`surgkit.models`): the adapter that
+    runs it is then loaded with that checkpoint.
+
     The location rules are those of :func:`make`.  The object returned
     implements the interface of the framework's role; see
     :mod:`surgkit.frameworks.base`.
     """
+    from . import models as _models
+
+    name, kwargs = _models.resolve_load(name, kwargs)
     entry = registry.framework_entry(name)
     location = _resolve_location("frameworks", name, where, python, address)
     if location.address or location.python:
@@ -188,6 +195,24 @@ def _describe(kind: str, entry: Any) -> Dict[str, Any]:
         "status": status,
         "reason": "" if ok else reason,
     }
+
+
+def list_models(**filters: Any) -> List[Dict[str, Any]]:
+    """One dict per catalogued model; see :func:`surgkit.models.catalog` for the filters.
+
+    Besides the catalogue fields each dict says whether the weights are on
+    this machine (``local``) and how its adapter is reached (``adapter``).
+    """
+    from . import models as _models
+
+    reach = {item["name"]: item["status"] for item in list_frameworks()}
+    out = []
+    for entry in _models.catalog(**filters):
+        item = entry.to_dict()
+        item["local"] = _models.local_path(entry.id)
+        item["adapter"] = reach.get(entry.framework, "") if entry.framework else ""
+        out.append(item)
+    return out
 
 
 def list_tasks(simulator: Optional[str] = None) -> List[TaskInfo]:

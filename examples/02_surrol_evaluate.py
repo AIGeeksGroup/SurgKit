@@ -1,7 +1,7 @@
 """Evaluate two policies on a real SurRoL task, on the same episodes, and test the difference.
 
 SurRoL does not need to be installed in the environment you run this from.
-Tell SurgKit where it is (see docs/backends.md#surrol) and run:
+Tell SurgKit where it is (see docs/simulation.md#surrol) and run:
 
     export SURGKIT_SURROL_PYTHON=~/envs/surrol/bin/python
     python examples/02_surrol_evaluate.py

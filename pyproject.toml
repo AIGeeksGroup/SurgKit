@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 video = ["imageio>=2.20", "imageio-ffmpeg>=0.4"]
+data = ["pyarrow>=10", "pillow>=9", "imageio>=2.20", "imageio-ffmpeg>=0.4", "huggingface_hub>=0.20"]
 monai = ["monai>=1.3", "torch>=2.0"]
 test = ["pytest>=7"]
 dev = ["pytest>=7", "ruff>=0.4"]
@@ -26,6 +27,9 @@ surgkit = "surgkit.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+surgkit = ["*.json", "skills/*/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

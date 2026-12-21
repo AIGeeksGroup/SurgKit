@@ -44,6 +44,9 @@ class FrameworkEntry:
     requires: Tuple[str, ...] = ()
     homepage: str = ""
     install: str = ""
+    #: Programs the adapter runs; each must be on the PATH, or be named by
+    #: ``$SURGKIT_<PROGRAM>_BIN``.
+    executables: Tuple[str, ...] = ()
 
 
 _SIMULATORS: Dict[str, SimulatorEntry] = {}
@@ -175,7 +178,19 @@ def availability(entry: Any) -> Tuple[bool, str]:
     missing = missing_imports(entry.requires)
     if missing:
         return False, "cannot import " + ", ".join(m.replace("|", " or ") for m in missing)
+    absent = [name for name in getattr(entry, "executables", ()) if not _program(name)]
+    if absent:
+        return False, "cannot find the program " + ", ".join(absent)
     return True, ""
+
+
+def _program(name: str) -> Optional[str]:
+    """Path of an external program: ``$SURGKIT_<NAME>_BIN`` if set, else from the PATH."""
+    import os
+    import shutil
+
+    override = os.environ.get("SURGKIT_{}_BIN".format(name.upper().replace("-", "_")))
+    return shutil.which(os.path.expanduser(override)) if override else shutil.which(name)
 
 
 def simulator_backend(name: str) -> Any:

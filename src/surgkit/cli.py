@@ -36,9 +36,59 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="store_true", help="print the version and exit")
     sub = parser.add_subparsers(dest="command")
 
-    p = sub.add_parser("list", help="list simulators, frameworks or tasks")
-    p.add_argument("what", choices=("simulators", "frameworks", "tasks"), nargs="?", default="simulators")
+    p = sub.add_parser("list", help="list simulators, frameworks, tasks or models")
+    p.add_argument(
+        "what", choices=("simulators", "frameworks", "tasks", "models"), nargs="?", default="simulators"
+    )
     p.add_argument("--simulator", help="only tasks of this simulator")
+    p.add_argument("--task", help="only models whose task contains this text (e.g. segmentation)")
+    p.add_argument("--status", choices=("verified", "adapter", "upstream"), help="only models with this support level")
+    p.add_argument("--json", action="store_true", help="print as JSON")
+
+    p = sub.add_parser("model", help="show everything SurgKit knows about one catalogued model")
+    p.add_argument("model", help="Hugging Face id or name, e.g. nvidia/NV-Segment-CT")
+
+    p = sub.add_parser("download", help="fetch a model's weights from Hugging Face")
+    p.add_argument("model", help="a catalogued model, or any Hugging Face repository id")
+    p.add_argument("--root", metavar="DIR", help="models directory (default: $SURGKIT_MODELS or ~/.cache/surgkit/models)")
+    p.add_argument("--include", action="append", metavar="GLOB", help="only files matching this pattern; repeatable")
+
+    p = sub.add_parser("open-h", help="browse and fetch the Open-H-Embodiment dataset")
+    oh = p.add_subparsers(dest="open_h_command")
+    q = oh.add_parser("list", help="list sub-datasets (no download)")
+    q.add_argument("query", nargs="?", default="", help="text the path must contain")
+    q.add_argument("--category", choices=("Surgical", "Ultrasound", "Endoscopy"))
+    q.add_argument("--robot", help="text the robot type must contain")
+    q.add_argument("--json", action="store_true")
+    q = oh.add_parser("info", help="show one sub-dataset's cameras, actions and size")
+    q.add_argument("path")
+    q = oh.add_parser("download", help="fetch the metadata and a few episodes of one sub-dataset")
+    q.add_argument("path")
+    q.add_argument("--dest", required=True, metavar="DIR")
+    q.add_argument("--episodes", type=int, default=1, help="how many episodes, from the first (default 1)")
+    q.add_argument("--camera", action="append", help="only this camera feature; repeatable")
+
+    p = sub.add_parser("predict", help="run a perception model on an image or volume file")
+    p.add_argument("model", help="framework name or model id, e.g. nvidia/NV-Segment-CT")
+    p.add_argument("image", help="image or volume file")
+    p.add_argument("--kwargs", type=_json_object, default={}, metavar="JSON", help='e.g. \'{"labels": ["spleen"]}\'')
+    p.add_argument("--load-kwargs", type=_json_object, default={}, metavar="JSON")
+    p.add_argument("--out", metavar="FILE", help="save the arrays to this .npz file")
+
+    p = sub.add_parser("ask", help="ask a vision-language model a question about an image or volume file")
+    p.add_argument("model", help="framework name or model id, e.g. nvidia/NV-Reason-CT")
+    p.add_argument("image")
+    p.add_argument("question")
+    p.add_argument("--kwargs", type=_json_object, default={}, metavar="JSON", help='e.g. \'{"region": "abdomen"}\'')
+    p.add_argument("--load-kwargs", type=_json_object, default={}, metavar="JSON")
+    p.add_argument("--json", action="store_true")
+
+    p = sub.add_parser("agent", help="give a task in words to an agent (pi, biomni)")
+    p.add_argument("agent", help="framework name: pi or biomni")
+    p.add_argument("task")
+    p.add_argument("--load-kwargs", type=_json_object, default={}, metavar="JSON", help='e.g. \'{"model": "sonnet"}\'')
+    p.add_argument("--kwargs", type=_json_object, default={}, metavar="JSON")
+    p.add_argument("--json", action="store_true")
 
     sub.add_parser("doctor", help="show which backends are usable here and how to enable the rest")
 
@@ -59,6 +109,46 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--record-episodes", type=int, default=1, help="how many episodes to record")
     p.add_argument("--out", metavar="FILE", help="append per-episode results to this JSONL file")
     p.add_argument("--json", action="store_true", help="print the summary as JSON")
+
+    p = sub.add_parser("collect", help="run a policy in an environment and store the trajectories as a dataset")
+    p.add_argument("env_id", help="for example surrol/NeedlePick-v0")
+    p.add_argument("--out", required=True, metavar="DIR", help="dataset directory to create")
+    p.add_argument("--policy", default="oracle", help="framework name (default: oracle)")
+    p.add_argument("--policy-kwargs", type=_json_object, default={}, metavar="JSON")
+    p.add_argument("--env-kwargs", type=_json_object, default={}, metavar="JSON")
+    p.add_argument("--episodes", type=int, default=10)
+    p.add_argument("--seed", type=int, default=0, help="seed of the first episode")
+    p.add_argument("--max-steps", type=int, default=None)
+    p.add_argument("--n-action-steps", type=int, default=None, help="actions executed per policy call")
+    p.add_argument("--no-images", action="store_true", help="store states and actions only")
+    p.add_argument("--only-successful", action="store_true", help="discard episodes that fail")
+    p.add_argument("--overwrite", action="store_true")
+
+    p = sub.add_parser(
+        "openloop", help="compare policies' actions with the recorded actions of a dataset (no simulator)"
+    )
+    p.add_argument("dataset", help="a directory written by `surgkit collect`, or a LeRobot dataset")
+    p.add_argument(
+        "--policy",
+        action="append",
+        required=True,
+        help="framework name, or mean-action; repeat to compare several on the same episodes",
+    )
+    p.add_argument(
+        "--policy-kwargs", type=_json_object, default={}, metavar="JSON",
+        help="arguments for the policies other than zero, random and mean-action",
+    )
+    p.add_argument("--lerobot", action="store_true", help="the dataset is in LeRobot's v2 layout")
+    p.add_argument(
+        "--open-h", metavar="ROOT",
+        help="the dataset is an Open-H sub-dataset path, downloaded under ROOT with `surgkit open-h download`",
+    )
+    p.add_argument("--action", default=None, help="LeRobot feature holding the action (default: action)")
+    p.add_argument("--stride", type=int, default=1, help="steps between policy queries")
+    p.add_argument("--horizon", type=int, default=None, help="score at most this much of each chunk")
+    p.add_argument("--episodes", type=int, default=None, help="use only the first so many episodes")
+    p.add_argument("--out", metavar="FILE", help="append per-episode results to this JSONL file")
+    p.add_argument("--json", action="store_true", help="print the summaries as JSON")
 
     p = sub.add_parser("bench", help="run a benchmark described by a TOML file")
     p.add_argument("config")
@@ -89,6 +179,28 @@ def _cmd_list(args: argparse.Namespace) -> int:
             for t in surgkit.list_tasks(args.simulator)
         ]
         print(_table(rows, ["id", "robot", "images", "expert", "description"]))
+        return 0
+    if args.what == "models":
+        models = surgkit.list_models(task=args.task, status=args.status)
+        if args.json:
+            print(json.dumps(models, indent=2))
+            return 0
+        rows = [
+            [
+                m["id"],
+                m["task"],
+                m["status"],
+                m["framework"] or "-",
+                "{:.1f}".format(m["size_gb"]),
+                {True: "yes", False: "NO", None: "?"}[m["commercial"]],
+                "yes" if m["local"] else "no",
+            ]
+            for m in models
+        ]
+        print(_table(rows, ["model", "task", "support", "adapter", "GB", "commercial", "on disk"]))
+        print()
+        print("support: verified = adapter run on the released weights; adapter = written, not run on them;")
+        print("         upstream = no adapter, use the model's own code.  `surgkit model <id>` shows the details.")
         return 0
     if args.what == "frameworks":
         rows = [[f["name"], f["role"], f["status"], f["summary"]] for f in surgkit.list_frameworks()]
@@ -211,6 +323,283 @@ def _print_episode(result: Any) -> None:
     )
 
 
+def _cmd_collect(args: argparse.Namespace) -> int:
+    import surgkit
+    from surgkit import data
+
+    env = surgkit.make(args.env_id, **args.env_kwargs)
+    try:
+        policy = surgkit.load(args.policy, **args.policy_kwargs)
+        try:
+            dataset = data.collect(
+                env,
+                policy,
+                args.out,
+                episodes=args.episodes,
+                base_seed=args.seed,
+                images=not args.no_images,
+                only_successful=args.only_successful,
+                max_steps=args.max_steps,
+                n_action_steps=args.n_action_steps,
+                policy_name=args.policy,
+                overwrite=args.overwrite,
+                log=lambda line: print(line, flush=True),
+            )
+        finally:
+            policy.close()
+    finally:
+        env.close()
+    print("{} episodes in {}".format(len(dataset), os.path.abspath(args.out)))
+    return 0
+
+
+_REFERENCE_POLICIES = ("zero", "random", "mean-action")
+
+
+def _cmd_openloop(args: argparse.Namespace) -> int:
+    import surgkit
+    from surgkit import data
+    from surgkit.eval.openloop import evaluate_open_loop, mean_action_policy
+
+    if args.stride < 1:
+        raise surgkit.SurgKitError("--stride must be at least 1")
+    if args.horizon is not None and args.horizon < 1:
+        raise surgkit.SurgKitError("--horizon must be at least 1")
+    if args.open_h:
+        from surgkit import open_h
+
+        dataset = open_h.load(args.dataset, args.open_h, action=args.action)
+    elif args.lerobot:
+        dataset = data.load_lerobot(args.dataset, action=args.action or "action")
+    else:
+        dataset = data.load(args.dataset)
+    chosen = None if args.episodes is None else range(min(args.episodes, len(dataset)))
+    summaries = []
+    for name in args.policy:
+        if name == "mean-action":
+            policy = mean_action_policy(dataset)
+        else:
+            kwargs = {} if name in _REFERENCE_POLICIES else args.policy_kwargs
+            policy = surgkit.load(name, **kwargs)
+        try:
+            report = evaluate_open_loop(
+                policy,
+                dataset,
+                stride=args.stride,
+                horizon=args.horizon,
+                episodes=chosen,
+                policy_name=name,
+                stop_on_error=False,
+            )
+        finally:
+            policy.close()
+        if args.out:
+            report.to_jsonl(args.out)
+        summaries.append(report.summary())
+    if args.json:
+        print(json.dumps(summaries, indent=2))
+        return 0
+
+    def interval(value: Any) -> str:
+        if not value:
+            return "-"
+        return "{:.4g} [{:.4g}, {:.4g}]".format(value["mean"], value["low"], value["high"])
+
+    rows = [
+        [
+            s["policy"],
+            str(s["episodes"]),
+            str(s["errors"]),
+            interval(s["mae"]),
+            "-" if not s["rmse"] else "{:.4g}".format(s["rmse"]["mean"]),
+            "-" if not s["cosine"] else "{:.3f}".format(s["cosine"]["mean"]),
+            "-" if s["policy_ms_per_call"] is None else "{:.3g}".format(s["policy_ms_per_call"]),
+        ]
+        for s in summaries
+    ]
+    print("{}: {} episodes, action dim {}".format(dataset.name, len(dataset), dataset.spec.action.dim))
+    print(_table(rows, ["policy", "episodes", "errors", "MAE [95% CI]", "RMSE", "cosine", "ms/call"]))
+    names = sorted({name for s in summaries for name in s["fields"]})
+    if names:
+        print()
+        print("MAE per action field")
+        print(
+            _table(
+                [[s["policy"]] + ["{:.4g}".format(s["fields"].get(n, float("nan"))) for n in names] for s in summaries],
+                ["policy", *names],
+            )
+        )
+    for s in summaries:
+        if len(s["horizon"]) > 1:
+            print()
+            print("{}: MAE by steps ahead: {}".format(s["policy"], " ".join("{:.4g}".format(v) for v in s["horizon"])))
+    if any(s["errors"] for s in summaries):
+        print()
+        print("some episodes raised errors; rerun with --out FILE to see them")
+    return 0
+
+
+def _cmd_model(args: argparse.Namespace) -> int:
+    from surgkit import models
+
+    item = models.entry(args.model)
+    use = {True: "permitted", False: "NOT permitted", None: "see the card"}[item.commercial]
+    local = models.local_path(item.id)
+    lines = [
+        item.id,
+        "  " + item.summary,
+        "",
+        "  task        {}".format(item.task),
+        "  support     {}".format(item.status),
+        "  adapter     {}".format(
+            'surgkit.load("{}")  ->  framework {!r}'.format(item.id, item.framework) if item.framework else "none"
+        ),
+        "  licence     {} (commercial use {})".format(item.license, use),
+        "  size        {:.1f} GB".format(item.size_gb),
+        "  hardware    {}".format(item.hardware or "-"),
+        "  code        {}".format(item.code or "none published"),
+        "  upstream    {}".format(item.run or "-"),
+        "  Open-H      {}".format("trained on it" if item.open_h else "no"),
+        "  on disk     {}".format(local or "no  (surgkit download {})".format(item.id)),
+        "  card        {}".format(item.url),
+        "",
+        "  " + item.notes,
+    ]
+    print("\n".join(lines))
+    return 0
+
+
+def _cmd_download(args: argparse.Namespace) -> int:
+    from surgkit import models
+
+    path = models.download(
+        args.model, root=args.root, patterns=args.include, log=lambda line: print(line, flush=True)
+    )
+    print("done: {}".format(path))
+    return 0
+
+
+def _cmd_open_h(args: argparse.Namespace) -> int:
+    from surgkit import open_h
+
+    if args.open_h_command == "list":
+        found = open_h.find(args.query, category=args.category, robot=args.robot)
+        if args.json:
+            print(json.dumps(found, indent=2))
+            return 0
+        rows = [
+            [
+                e["path"],
+                str(e.get("robot_type") or "-"),
+                str(e.get("episodes") or 0),
+                "-" if e["hours"] is None else "{:.1f}".format(e["hours"]),
+                str(len(e["cameras"])),
+                "action" if "action" in e["actions"] else "{} keys".format(len(e["actions"])),
+                "yes" if e["readable"] else "NO",
+            ]
+            for e in found
+        ]
+        print(_table(rows, ["sub-dataset", "robot", "episodes", "hours", "cameras", "action", "readable"]))
+        print()
+        print(
+            "{} sub-datasets, {} episodes, {:.0f} hours (catalogue of {})".format(
+                len(found),
+                sum(e.get("episodes") or 0 for e in found),
+                sum(e["hours"] or 0 for e in found),
+                open_h.snapshot_date(),
+            )
+        )
+        return 0
+    if args.open_h_command == "info":
+        print(json.dumps(open_h.entry(args.path), indent=2, ensure_ascii=False))
+        return 0
+    if args.open_h_command == "download":
+        directory = open_h.download(
+            args.path,
+            args.dest,
+            episodes=args.episodes,
+            cameras=args.camera,
+            log=lambda line: print(line, flush=True),
+        )
+        print("done: {}".format(directory))
+        return 0
+    print("usage: surgkit open-h {list,info,download} ...", file=sys.stderr)
+    return 2
+
+
+def _cmd_predict(args: argparse.Namespace) -> int:
+    import numpy as np
+
+    import surgkit
+
+    model = surgkit.load(args.model, **args.load_kwargs)
+    try:
+        if model.role != "perception":
+            raise surgkit.SurgKitError(
+                "{} is a {}, not a perception model".format(args.model, model.role.replace("_", " "))
+            )
+        result = model.predict(os.path.abspath(args.image), **args.kwargs)
+    finally:
+        model.close()
+    for name, value in result.items():
+        array = np.asarray(value)
+        line = "{}: {} {}".format(name, array.dtype, tuple(array.shape))
+        if array.dtype.kind in "iub" and array.size:
+            values, counts = np.unique(array, return_counts=True)
+            if len(values) <= 12:
+                line += "  values " + ", ".join("{}: {}".format(v, c) for v, c in zip(values.tolist(), counts.tolist()))
+        elif array.size == 1:
+            line += "  = {:.4g}".format(float(array.reshape(-1)[0]))
+        print(line)
+    if args.out:
+        np.savez_compressed(args.out, **{k: np.asarray(v) for k, v in result.items()})
+        print("saved to {}".format(os.path.abspath(args.out)))
+    return 0
+
+
+def _cmd_ask(args: argparse.Namespace) -> int:
+    import surgkit
+
+    model = surgkit.load(args.model, **args.load_kwargs)
+    try:
+        if model.role != "reasoner":
+            raise surgkit.SurgKitError(
+                "{} is a {}, not a model that answers questions".format(args.model, model.role.replace("_", " "))
+            )
+        answer = model.ask(os.path.abspath(args.image), args.question, **args.kwargs)
+    finally:
+        model.close()
+    if args.json:
+        print(json.dumps(answer.to_dict(), indent=2))
+        return 0
+    if answer.reasoning:
+        print("[reasoning] " + answer.reasoning)
+        print()
+    print(answer.text)
+    return 0
+
+
+def _cmd_agent(args: argparse.Namespace) -> int:
+    import surgkit
+
+    agent = surgkit.load(args.agent, **args.load_kwargs)
+    try:
+        if agent.role != "agent":
+            raise surgkit.SurgKitError("{} is a {}, not an agent".format(args.agent, agent.role.replace("_", " ")))
+        result = agent.run(args.task, **args.kwargs)
+    finally:
+        agent.close()
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, default=str))
+        return 0
+    for line in result.log:
+        print("  " + line)
+    if result.log:
+        print()
+    print(result.answer)
+    return 0
+
+
 def _cmd_bench(args: argparse.Namespace) -> int:
     from surgkit.eval.benchmark import (
         BenchmarkConfig,
@@ -291,7 +680,15 @@ _COMMANDS = {
     "list": _cmd_list,
     "doctor": _cmd_doctor,
     "info": _cmd_info,
+    "model": _cmd_model,
+    "download": _cmd_download,
+    "open-h": _cmd_open_h,
+    "predict": _cmd_predict,
+    "ask": _cmd_ask,
+    "agent": _cmd_agent,
     "run": _cmd_run,
+    "collect": _cmd_collect,
+    "openloop": _cmd_openloop,
     "bench": _cmd_bench,
     "summary": _cmd_summary,
     "serve": _cmd_serve,

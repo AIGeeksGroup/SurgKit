@@ -19,13 +19,14 @@ embodiment was trained on (``meta/stats_cosmos.json``), and zero padded.
 Producing that vector from a simulator's commands is embodiment specific;
 pass a function as ``action_encoder`` or normalised actions directly.
 Upstream's own way to build correct actions is its dataset loader; see
-``docs/backends.md``.
+``docs/foundation_models.md``.
 
 Operational notes (from upstream's docs): the pipeline must be created with
 the repository root as working directory; besides the 4.3 GB checkpoint it
-downloads about 37 GB of auxiliary Cosmos weights on first use; the model
-weights are gated on Hugging Face (accept the NVIDIA Open Model License and
-log in first).
+downloads about 37 GB of auxiliary Cosmos weights on first use.  The
+checkpoint itself is public under the NVIDIA Open Model License; upstream's
+instructions have you log in to Hugging Face first, which the auxiliary
+weights may need.
 """
 
 from __future__ import annotations
