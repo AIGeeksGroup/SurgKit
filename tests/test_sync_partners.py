@@ -64,7 +64,8 @@ def test_the_block_is_inserted_once_and_then_replaced(sync, site):
     _, block = sync.build(site)
     readme = "# Title\n\nintro\n\n\n## Highlighted Works\n\nrest\n"
     first = sync.with_block(readme, block)
-    assert first.index("## Partners") < first.index("## Highlighted Works")
+    assert first.index("asset/partners/round.svg") < first.index("## Highlighted Works")
+    assert "## Partners" not in first  # the logos follow the introduction without a heading
     assert sync.with_block(first, block) == first
     assert sync.with_block(first.replace("Long Institute", "Old name"), block) == first
 

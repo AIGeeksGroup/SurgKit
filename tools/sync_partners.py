@@ -156,7 +156,7 @@ def readme_block(items: List[Dict[str, str]], grid: Dict[str, object]) -> str:
         )
         for item in items
     ]
-    return "{}\n## Partners\n\n<p align=\"center\">{}\n></p>\n{}\n".format(START, "\n>".join(links), END)
+    return "{}\n<p align=\"center\">{}\n></p>\n{}\n".format(START, "\n>".join(links), END)
 
 
 def build(source: str) -> Tuple[Dict[str, str], str]:
