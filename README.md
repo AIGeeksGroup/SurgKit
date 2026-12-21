@@ -73,12 +73,16 @@ All recorded datasets are stored under `data_preprocessing/data/`:
 
 ## Pretrained Baseline Checkpoints
 
-Official SonoGym-aligned **MB-P5** ACT and Diffusion Policy checkpoints (matching `paper/MICCAI-2027-main.tex` Tables 1 & 2) are published on GitHub Releases ([`v0.1-mb-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.1-mb-baselines)):
+Official SonoGym-aligned **MB-P5** and **LB-P5** ACT and Diffusion Policy checkpoints (all 8 files matching `paper/MICCAI-2027-main.tex` Tables 1 & 2) are published on GitHub Releases ([`v0.2-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.2-baselines)):
 
 ```bash
 mkdir -p ckpts
-BASE=https://github.com/AIGeeksGroup/SurgKit/releases/download/v0.1-mb-baselines
-for f in act_guidance_mb_p5_250k.pt act_surgery_mb_p5_250k.pt diffusion_guidance_mb_p5_100k.pt diffusion_surgery_mb_p5_100k.pt; do
+BASE=https://github.com/AIGeeksGroup/SurgKit/releases/download/v0.2-baselines
+for f in \
+    act_guidance_mb_p5_250k.pt act_surgery_mb_p5_250k.pt \
+    diffusion_guidance_mb_p5_100k.pt diffusion_surgery_mb_p5_100k.pt \
+    act_guidance_lb_p5_250k.pt act_surgery_lb_p5_250k.pt \
+    diffusion_guidance_lb_p5_100k.pt diffusion_surgery_lb_p5_100k.pt; do
     curl -fL "$BASE/$f" -o "ckpts/$f"
 done
 ```

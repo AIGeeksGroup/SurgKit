@@ -46,9 +46,9 @@ python eval_act.py       --task guidance --setting mb_idt --ckpt /root/autodl-tm
 python eval_diffusion.py --task surgery  --setting mb_idt --ckpt /root/autodl-tmp/ckpts/diffusion_surgery_mb_p5_100k.pt  --out results/diffusion_surgery_mb_idt_h4.json
 ```
 
-## Verified MB Paper Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
+## Verified Paper Reproduction (AutoDL RTX 4090 D, 100 trials, `seed=10000`)
 
-Pretrained checkpoints are hosted in GitHub Release [`v0.1-mb-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.1-mb-baselines).
+All 8 pretrained MB & LB baseline checkpoints are hosted in GitHub Release [`v0.2-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.2-baselines).
 
 | Table / Setting | Method | Checkpoint | Metric Reproduction (`MICCAI-2027-main.tex`) |
 |---|---|---|---|
@@ -56,6 +56,10 @@ Pretrained checkpoints are hosted in GitHub Release [`v0.1-mb-baselines`](https:
 | Table 1 `mb_odt` | Expert | — | Pos `0.07 ± 0.05` mm, Rot `0.01 ± 0.02` deg |
 | Table 1 `mb_idt` / `mb_odt` | ACT (`TE=0.01`) | `act_guidance_mb_p5_250k.pt` | IDT `5.84 ± 4.51` mm / `2.18 ± 2.18` deg · ODT `18.54 ± 5.80` mm / `5.80 ± 6.20` deg |
 | Table 1 `mb_idt` / `mb_odt` | Diffusion (`Ta=4`) | `diffusion_guidance_mb_p5_100k.pt` | IDT `0.29 ± 0.15` mm / `0.14 ± 0.10` deg · ODT `12.40 ± 12.95` mm / `8.49 ± 4.99` deg |
+| Table 1 `lb_idt` / `lb_odt` | ACT (`TE=0.01`) | `act_guidance_lb_p5_250k.pt` | IDT `28.34 ± 20.10` mm / `12.82 ± 7.37` deg · ODT `50.92 ± 28.55` mm / `20.03 ± 3.21` deg |
+| Table 1 `lb_idt` / `lb_odt` | Diffusion (`Ta=4`) | `diffusion_guidance_lb_p5_100k.pt` | IDT `4.32 ± 12.90` mm / `5.03 ± 7.53` deg · ODT `41.29 ± 30.13` mm / `17.50 ± 6.89` deg |
 | Table 2 `mb_idt` | Expert | — | Side `0.07 ± 0.14` mm, Insert `0.20 ± 1.26` mm, Rot `0.74 ± 0.47` deg, Safe `100.0 ± 0.0` % |
 | Table 2 `mb_idt` / `mb_odt` | ACT (`TE=0.01`) | `act_surgery_mb_p5_250k.pt` | IDT `6.12 / 2.73 / 2.74 / 88.6%` · ODT `14.77 / 7.23 / 10.25 / 62.3%` |
 | Table 2 `mb_idt` / `mb_odt` | Diffusion (`Ta=4`) | `diffusion_surgery_mb_p5_100k.pt` | IDT `10.18 / 5.59 / 2.78 / 80.3%` · ODT `30.14 / 9.60 / 10.39 / 61.7%` |
+| Table 2 `lb_idt` / `lb_odt` | ACT (`TE=0.01`) | `act_surgery_lb_p5_250k.pt` | IDT `7.24 / 3.00 / 2.65 / 85.4%` · ODT `12.06 / 4.58 / 4.35 / 73.9%` |
+| Table 2 `lb_idt` / `lb_odt` | Diffusion (`Ta=4`) | `diffusion_surgery_lb_p5_100k.pt` | IDT `6.71 / 4.17 / 2.38 / 84.0%` · ODT `23.14 / 11.11 / 6.28 / 65.0%` |
