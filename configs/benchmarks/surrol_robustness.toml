@@ -1,0 +1,64 @@
+# How much actuation disturbance does SurRoL's scripted expert tolerate?  The
+# same perturbations, defined once in SurgKit, apply unchanged to any
+# simulator and any policy, which is what makes robustness comparable across
+# simulators.
+#
+#   surgkit bench configs/benchmarks/surrol_robustness.toml
+#   surgkit summary runs/surrol-robustness
+#
+# Only action perturbations are listed.  The oracle reads the simulator's
+# internal state, not the observation, so observation perturbations
+# (image_noise, state_noise, ...) cannot affect it; use those with policies
+# that act on observations.
+[benchmark]
+name = "surrol-robustness"
+output = "runs/surrol-robustness"
+episodes = 50
+base_seed = 0
+
+[[env]]
+id = "surrol/NeedleReach-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/GauzeRetrieve-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/NeedlePick-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/PegTransfer-v0"
+kwargs = { images = false }
+
+[[policy]]
+name = "oracle"
+framework = "oracle"
+
+[[perturbation]]
+name = "clean"
+
+[[perturbation]]
+name = "action-noise-0.02"
+wrappers = [ { type = "action_noise", sigma = 0.02 } ]
+
+[[perturbation]]
+name = "action-noise-0.05"
+wrappers = [ { type = "action_noise", sigma = 0.05 } ]
+
+[[perturbation]]
+name = "action-noise-0.1"
+wrappers = [ { type = "action_noise", sigma = 0.1 } ]
+
+[[perturbation]]
+name = "action-noise-0.3"
+wrappers = [ { type = "action_noise", sigma = 0.3 } ]
+
+[[perturbation]]
+name = "action-delay-1"
+wrappers = [ { type = "action_delay", steps = 1 } ]
+
+[[perturbation]]
+name = "action-delay-2"
+wrappers = [ { type = "action_delay", steps = 2 } ]

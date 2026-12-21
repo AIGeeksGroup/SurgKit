@@ -1,0 +1,55 @@
+# Where each backend lives.  Copy to ~/.config/surgkit/config.toml (or point
+# $SURGKIT_CONFIG at your copy) and keep only the sections you use.
+#
+# A backend with `python` runs in a worker started with that interpreter; one
+# with `address` is reached at a server you started yourself with
+# `surgkit serve`.  A backend that is installed in the environment you run
+# SurgKit from needs no entry at all.
+#
+# The same can be set per shell, without a file:
+#   export SURGKIT_SURROL_PYTHON=~/envs/surrol/bin/python
+#   export SURGKIT_GROOT_H_ADDRESS=gpu-node:5555
+
+# -- simulators ---------------------------------------------------------------
+
+[simulators.surrol]
+python = "~/envs/surrol/bin/python"
+
+[simulators.orbit-surgical]
+python = "~/envs/orbit-surgical/bin/python"
+startup_timeout = 1200                      # Isaac Sim takes minutes on first start
+# Starting Isaac Sim requires accepting NVIDIA's licence.  Read it, then:
+# env = { OMNI_KIT_ACCEPT_EULA = "YES" }
+
+[simulators.sonogym]
+python = "~/envs/sonogym/bin/python"
+cwd = "~/src/SonoGym"                       # SonoGym resolves its assets from here
+startup_timeout = 1200
+# env = { OMNI_KIT_ACCEPT_EULA = "YES" }
+
+[simulators.i4h]
+python = "~/envs/i4h/bin/python"
+startup_timeout = 1800
+# env = { OMNI_KIT_ACCEPT_EULA = "YES", I4H_LIVER_SNAPSHOTS = "/data/i4h/liver" }
+
+# -- frameworks ---------------------------------------------------------------
+
+[frameworks.monai]
+python = "~/envs/monai/bin/python"
+
+[frameworks.groot-h]
+# Either a worker in the GR00T-H environment ...
+python = "~/envs/groot-h/bin/python"
+startup_timeout = 1200
+# ... or a SurgKit server on a GPU node:  address = "gpu-node:7000"
+# (GR00T-H's own ZMQ server is used differently: pass host=/port= to surgkit.load.)
+
+[frameworks.cosmos-h]
+python = "~/envs/cosmos-h/bin/python"
+cwd = "~/src/Cosmos-H-Surgical-Simulator"   # the pipeline must run from the repository root
+startup_timeout = 1800
+
+[frameworks.biomni]
+# Biomni executes model-written code.  Run it in a container or a throwaway VM
+# and reach it by address rather than giving it this machine.
+address = "biomni-sandbox:7000"

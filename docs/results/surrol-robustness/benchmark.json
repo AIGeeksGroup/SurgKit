@@ -1,0 +1,142 @@
+{
+  "benchmark": {
+    "name": "surrol-robustness",
+    "episodes": 50,
+    "base_seed": 0,
+    "record_episodes": 0,
+    "stop_on_error": false
+  },
+  "env": [
+    {
+      "id": "surrol/NeedleReach-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/GauzeRetrieve-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/NeedlePick-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/PegTransfer-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    }
+  ],
+  "policy": [
+    {
+      "name": "oracle",
+      "framework": "oracle",
+      "kwargs": {},
+      "n_action_steps": null
+    }
+  ],
+  "perturbation": [
+    {
+      "name": "clean",
+      "wrappers": []
+    },
+    {
+      "name": "action-noise-0.02",
+      "wrappers": [
+        {
+          "type": "action_noise",
+          "sigma": 0.02
+        }
+      ]
+    },
+    {
+      "name": "action-noise-0.05",
+      "wrappers": [
+        {
+          "type": "action_noise",
+          "sigma": 0.05
+        }
+      ]
+    },
+    {
+      "name": "action-noise-0.1",
+      "wrappers": [
+        {
+          "type": "action_noise",
+          "sigma": 0.1
+        }
+      ]
+    },
+    {
+      "name": "action-noise-0.3",
+      "wrappers": [
+        {
+          "type": "action_noise",
+          "sigma": 0.3
+        }
+      ]
+    },
+    {
+      "name": "action-delay-1",
+      "wrappers": [
+        {
+          "type": "action_delay",
+          "steps": 1
+        }
+      ]
+    },
+    {
+      "name": "action-delay-2",
+      "wrappers": [
+        {
+          "type": "action_delay",
+          "steps": 2
+        }
+      ]
+    }
+  ],
+  "cells": [
+    "surrol/NeedleReach-v0 | oracle | clean",
+    "surrol/NeedleReach-v0 | oracle | action-noise-0.02",
+    "surrol/NeedleReach-v0 | oracle | action-noise-0.05",
+    "surrol/NeedleReach-v0 | oracle | action-noise-0.1",
+    "surrol/NeedleReach-v0 | oracle | action-noise-0.3",
+    "surrol/NeedleReach-v0 | oracle | action-delay-1",
+    "surrol/NeedleReach-v0 | oracle | action-delay-2",
+    "surrol/GauzeRetrieve-v0 | oracle | clean",
+    "surrol/GauzeRetrieve-v0 | oracle | action-noise-0.02",
+    "surrol/GauzeRetrieve-v0 | oracle | action-noise-0.05",
+    "surrol/GauzeRetrieve-v0 | oracle | action-noise-0.1",
+    "surrol/GauzeRetrieve-v0 | oracle | action-noise-0.3",
+    "surrol/GauzeRetrieve-v0 | oracle | action-delay-1",
+    "surrol/GauzeRetrieve-v0 | oracle | action-delay-2",
+    "surrol/NeedlePick-v0 | oracle | clean",
+    "surrol/NeedlePick-v0 | oracle | action-noise-0.02",
+    "surrol/NeedlePick-v0 | oracle | action-noise-0.05",
+    "surrol/NeedlePick-v0 | oracle | action-noise-0.1",
+    "surrol/NeedlePick-v0 | oracle | action-noise-0.3",
+    "surrol/NeedlePick-v0 | oracle | action-delay-1",
+    "surrol/NeedlePick-v0 | oracle | action-delay-2",
+    "surrol/PegTransfer-v0 | oracle | clean",
+    "surrol/PegTransfer-v0 | oracle | action-noise-0.02",
+    "surrol/PegTransfer-v0 | oracle | action-noise-0.05",
+    "surrol/PegTransfer-v0 | oracle | action-noise-0.1",
+    "surrol/PegTransfer-v0 | oracle | action-noise-0.3",
+    "surrol/PegTransfer-v0 | oracle | action-delay-1",
+    "surrol/PegTransfer-v0 | oracle | action-delay-2"
+  ],
+  "surgkit_version": "0.1.0"
+}

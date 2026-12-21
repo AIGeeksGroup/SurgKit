@@ -1,0 +1,66 @@
+# Reference points for every SurRoL task: the scripted expert shipped with
+# SurRoL (upper reference), random actions and no action (lower references).
+# Any learned policy reported on SurRoL should be read against these rows.
+#
+#   surgkit bench configs/benchmarks/surrol_baselines.toml
+#   surgkit summary runs/surrol-baselines
+#
+# Camera images are switched off because none of these policies looks at
+# them; remove `kwargs` to evaluate an image-based policy.
+[benchmark]
+name = "surrol-baselines"
+output = "runs/surrol-baselines"
+episodes = 50
+base_seed = 0
+
+[[env]]
+id = "surrol/NeedleReach-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/GauzeRetrieve-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/NeedlePick-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/PegTransfer-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/NeedleRegrasp-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/BiPegTransfer-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/ECMReach-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/MisOrient-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/StaticTrack-v0"
+kwargs = { images = false }
+
+[[env]]
+id = "surrol/ActiveTrack-v0"
+kwargs = { images = false }
+
+[[policy]]
+name = "oracle"
+framework = "oracle"
+
+[[policy]]
+name = "random"
+framework = "random"
+
+[[policy]]
+name = "zero"
+framework = "zero"

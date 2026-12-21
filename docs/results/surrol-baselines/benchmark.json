@@ -1,0 +1,150 @@
+{
+  "benchmark": {
+    "name": "surrol-baselines",
+    "episodes": 50,
+    "base_seed": 0,
+    "record_episodes": 0,
+    "stop_on_error": false
+  },
+  "env": [
+    {
+      "id": "surrol/NeedleReach-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/GauzeRetrieve-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/NeedlePick-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/PegTransfer-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/NeedleRegrasp-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/BiPegTransfer-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/ECMReach-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/MisOrient-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/StaticTrack-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    },
+    {
+      "id": "surrol/ActiveTrack-v0",
+      "kwargs": {
+        "images": false
+      },
+      "max_steps": null,
+      "name": null
+    }
+  ],
+  "policy": [
+    {
+      "name": "oracle",
+      "framework": "oracle",
+      "kwargs": {},
+      "n_action_steps": null
+    },
+    {
+      "name": "random",
+      "framework": "random",
+      "kwargs": {},
+      "n_action_steps": null
+    },
+    {
+      "name": "zero",
+      "framework": "zero",
+      "kwargs": {},
+      "n_action_steps": null
+    }
+  ],
+  "perturbation": [
+    {
+      "name": "clean",
+      "wrappers": []
+    }
+  ],
+  "cells": [
+    "surrol/NeedleReach-v0 | oracle | clean",
+    "surrol/NeedleReach-v0 | random | clean",
+    "surrol/NeedleReach-v0 | zero | clean",
+    "surrol/GauzeRetrieve-v0 | oracle | clean",
+    "surrol/GauzeRetrieve-v0 | random | clean",
+    "surrol/GauzeRetrieve-v0 | zero | clean",
+    "surrol/NeedlePick-v0 | oracle | clean",
+    "surrol/NeedlePick-v0 | random | clean",
+    "surrol/NeedlePick-v0 | zero | clean",
+    "surrol/PegTransfer-v0 | oracle | clean",
+    "surrol/PegTransfer-v0 | random | clean",
+    "surrol/PegTransfer-v0 | zero | clean",
+    "surrol/NeedleRegrasp-v0 | oracle | clean",
+    "surrol/NeedleRegrasp-v0 | random | clean",
+    "surrol/NeedleRegrasp-v0 | zero | clean",
+    "surrol/BiPegTransfer-v0 | oracle | clean",
+    "surrol/BiPegTransfer-v0 | random | clean",
+    "surrol/BiPegTransfer-v0 | zero | clean",
+    "surrol/ECMReach-v0 | oracle | clean",
+    "surrol/ECMReach-v0 | random | clean",
+    "surrol/ECMReach-v0 | zero | clean",
+    "surrol/MisOrient-v0 | oracle | clean",
+    "surrol/MisOrient-v0 | random | clean",
+    "surrol/MisOrient-v0 | zero | clean",
+    "surrol/StaticTrack-v0 | oracle | clean",
+    "surrol/StaticTrack-v0 | random | clean",
+    "surrol/StaticTrack-v0 | zero | clean",
+    "surrol/ActiveTrack-v0 | oracle | clean",
+    "surrol/ActiveTrack-v0 | random | clean",
+    "surrol/ActiveTrack-v0 | zero | clean"
+  ],
+  "surgkit_version": "0.1.0"
+}

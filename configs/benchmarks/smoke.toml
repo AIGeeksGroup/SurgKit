@@ -1,0 +1,27 @@
+# Needs nothing but SurgKit:  surgkit bench configs/benchmarks/smoke.toml
+[benchmark]
+name = "smoke"
+output = "runs/smoke"
+episodes = 20
+base_seed = 0
+
+[[env]]
+id = "toy/Reach-v0"
+
+[[env]]
+id = "toy/PickLift-v0"
+
+[[policy]]
+name = "oracle"
+framework = "oracle"
+
+[[policy]]
+name = "random"
+framework = "random"
+
+[[perturbation]]
+name = "clean"
+
+[[perturbation]]
+name = "action-noise"
+wrappers = [ { type = "action_noise", sigma = 0.3 } ]
