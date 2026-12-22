@@ -21,10 +21,10 @@ All recorded datasets on `hai` live under `data_preprocessing/data/` (gitignored
 
 | Dataset | Path | Raw → Kept Eps | Frames (30 Hz) | LeRobot Size | Videos | GT Sidecar Keys (`gt/`) | Slurm Jobs |
 |---|---|---:|---:|---:|---|---|---|
-| `guidance_mb_p5` (Task 1, MB, `P5`) | `data_preprocessing/data/lerobot/guidance_mb_p5/` | 1,500 → **1,500** (300×5) | 225,000 | 1.5 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_cur_cmd_pose`, `gt_goal_cmd_pose`, `gt_human_to_ee` | `192574`, `192616` |
-| `surgery_mb_p5` (Task 3, MB, `P5`) | `data_preprocessing/data/lerobot/surgery_mb_p5/` | 1,860 → **1,500** (300×5) | 315,000 | 2.8 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_traj_state`, `gt_is_safe`, `gt_human_to_tip`, `gt_traj_geom` | `192615`, `192616` |
-| `guidance_lb_p5` (Task 1, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/guidance_lb_p5/` | 1,500 → **1,500** (300×5) | 225,000 | 1.7 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_cur_cmd_pose`, `gt_goal_cmd_pose`, `gt_human_to_ee` | `193481`, `193759` |
-| `surgery_lb_p5` (Task 3, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/surgery_lb_p5/` | 2,220 → **1,500** (300×5) | 315,000 | 2.5 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_traj_state`, `gt_is_safe`, `gt_human_to_tip`, `gt_traj_geom` | `193713`, `193759` |
+| `guidance_mb_p5` (Task 1, MB, `P5`) | `data_preprocessing/data/lerobot/guidance_mb_p5/` | 1,500 → **1,500** (300×5) | 225,000 | 1.5 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_cur_cmd_pose`, `gt_goal_cmd_pose`, `gt_human_to_ee` | `192574`, `195209` |
+| `surgery_mb_p5` (Task 3, MB, `P5`) | `data_preprocessing/data/lerobot/surgery_mb_p5/` | 1,680 → **1,500** (300×5) | 315,000 | 3.0 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_traj_state`, `gt_is_safe`, `gt_human_to_tip`, `gt_traj_geom` | `195088`, `195209` |
+| `guidance_lb_p5` (Task 1, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/guidance_lb_p5/` | 1,500 → **1,500** (300×5) | 225,000 | 1.7 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_cur_cmd_pose`, `gt_goal_cmd_pose`, `gt_human_to_ee` | `193481`, `195209` |
+| `surgery_lb_p5` (Task 3, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/surgery_lb_p5/` | 1,720 → **1,500** (300×5) | 315,000 | 2.7 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_traj_state`, `gt_is_safe`, `gt_human_to_tip`, `gt_traj_geom` | `195197`, `195209` |
 
 ## Pipeline
 

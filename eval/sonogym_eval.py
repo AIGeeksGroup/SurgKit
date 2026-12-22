@@ -383,13 +383,14 @@ def _setup_cameras(task: str, env, args) -> dict:
         if task == "guidance":
             target = targets_w[j]
             base_xy = env.robot.data.root_link_state_w[j, :2].cpu().numpy()
+            away = target[:2] - base_xy
+            away = away / (np.linalg.norm(away) + 1e-9)
+            hor = np.array([away[0], away[1], 0.0], dtype=np.float64)
         else:
             rh = matrix_from_quat(env.world_to_human_rot[j : j + 1])[0]
             target = (rh @ env.vertebra_viewer.human_to_traj_pos[j] + env.world_to_human_pos[j]).cpu().numpy()
-            base_xy = 0.5 * (env.world_to_base_pose[j, :2].cpu().numpy() + env.drill_root_pose_w[j, :2].cpu().numpy())
-        away = target[:2] - base_xy
-        away = away / (np.linalg.norm(away) + 1e-9)
-        hor = np.array([away[0], away[1], 0.0], dtype=np.float64)
+            # Fixed +X open-side azimuth (FR3 at -Y, KUKA drill at +Y) matching rollout_sim.py
+            hor = np.array([1.0, 0.0, 0.0], dtype=np.float64)
         pos = target + args.cam_dist * (np.cos(args.cam_elev) * hor + np.sin(args.cam_elev) * np.array([0.0, 0.0, 1.0]))
         cam_pos.append(pos)
         cam_quat.append(_look_at_xyzw(pos, target))
@@ -517,12 +518,18 @@ def run_eval(
     n_batches = args.num_trials // args.num_envs
     cam_ctx = None
     policy = None
+    init_human_state = None
     t0 = time.time()
 
     for b in range(n_batches):
+        if init_human_state is not None:
+            env.human.write_root_state_to_sim(init_human_state)
         obs, info = env.reset()
         obs, _, _, _, info = env.step(zero_act)
         if b == 0:
+            if args.task == "surgery":
+                init_human_state = env.human.data.root_state_w.clone()
+                init_human_state[:, 7:] = 0.0
             if us_mode == "net":
                 env.US_slicer.us_sim.step = 0
                 env.US_slicer.slice_US(

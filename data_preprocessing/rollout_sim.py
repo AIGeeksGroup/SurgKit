@@ -33,6 +33,7 @@ def parse_args():
     ap.add_argument("--patients", default="s0010", help="Comma-separated patient IDs, or 'p1'/'p5'")
     ap.add_argument("--us_models", default="", help="Comma-separated pix2pix .pth paths for net mode")
     ap.add_argument("--num_episodes", type=int, default=64)
+    ap.add_argument("--target_clean_per_patient", type=int, default=0, help="0 -> off; >0 -> stop once every patient hits N clean eps")
     ap.add_argument("--num_envs", type=int, default=20)
     ap.add_argument("--max_steps", type=int, default=0, help="0 -> 300 (guidance) / 420 (surgery)")
     ap.add_argument("--record_stride", type=int, default=2, help="Env is 60 Hz; stride=2 -> 30 Hz")
@@ -124,6 +125,12 @@ def _extract_seg_uint8(task, us_mode, env):
     return seg[:, 2::5]  # center slice of each 3-channel RGB group [5k, 5k+2, 5k+4]
 
 
+def _is_clean(task, m):
+    if task == "guidance":
+        return m["pos_err_mm"] <= 5.0
+    return m["side_err_mm"] <= 2.0 and m["insert_err_mm"] <= 2.0 and m["safe_ratio"] >= 0.90
+
+
 def _write_mp4_cv2(path, frames_rgb, fps):
     h, w = frames_rgb[0].shape[:2]
     writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"mp4v"), float(fps), (w, h))
@@ -171,6 +178,16 @@ def main():
     cls = TM.roboticUSEnv if args.task == "guidance" else TM.roboticUSGuidedSurgeryEnv
     existing = sorted(f for f in os.listdir(args.out) if f.startswith("ep_") and f.endswith(".npz") and not f.endswith(".tmp.npz"))
     ep_id = (max(int(f[3:-4]) for f in existing) + 1) if existing else 0
+    clean_per_patient = {pt: 0 for pt in patients}
+    if args.target_clean_per_patient > 0 and existing:
+        for fname in existing:
+            m = json.loads(str(np.load(os.path.join(args.out, fname), allow_pickle=False)["metrics"]))
+            pt = m.get("patient")
+            if pt in clean_per_patient and _is_clean(args.task, m):
+                clean_per_patient[pt] += 1
+        if min(clean_per_patient.values()) >= args.target_clean_per_patient:
+            print(f"[rollout] already reached target_clean={args.target_clean_per_patient}: {clean_per_patient}", flush=True)
+            return
     if ep_id >= args.num_episodes:
         print(f"[rollout] already have {ep_id}/{args.num_episodes} episodes in {args.out}", flush=True)
         return
@@ -242,6 +259,11 @@ def main():
     obs, info = env.reset()
     zero_act = torch.zeros((env.num_envs, 3 if args.task == "guidance" else 6), device=env.sim.device)
     obs, _, _, _, info = env.step(zero_act)
+    # In surgery, human is a non-kinematic RigidObject that slowly slides across episodes; snapshot settled pose to reset each ep
+    init_human_state = None
+    if args.task == "surgery":
+        init_human_state = env.human.data.root_state_w.clone()
+        init_human_state[:, 7:] = 0.0
     # In net mode, prime pix2pix histogram on valid skin-contact slices (reset_hist_interval=10M)
     if args.us == "net":
         env.US_slicer.us_sim.step = 0
@@ -260,15 +282,14 @@ def main():
         if args.task == "guidance":
             target = targets_w[j]
             base_xy = env.robot.data.root_link_state_w[j, :2].cpu().numpy()
+            away = target[:2] - base_xy
+            away = away / (np.linalg.norm(away) + 1e-9)
+            hor = np.array([away[0], away[1], 0.0], dtype=np.float64)
         else:
             rh = matrix_from_quat(env.world_to_human_rot[j : j + 1])[0]
             target = (rh @ env.vertebra_viewer.human_to_traj_pos[j] + env.world_to_human_pos[j]).cpu().numpy()
-            base_xy = 0.5 * (
-                env.world_to_base_pose[j, :2].cpu().numpy() + env.drill_root_pose_w[j, :2].cpu().numpy()
-            )
-        away = target[:2] - base_xy
-        away = away / (np.linalg.norm(away) + 1e-9)
-        hor = np.array([away[0], away[1], 0.0], dtype=np.float64)
+            # Fixed +X open-side azimuth (FR3 at -Y, KUKA drill at +Y) so all patients share one unobstructed view
+            hor = np.array([1.0, 0.0, 0.0], dtype=np.float64)
         pos = target + args.cam_dist * (np.cos(args.cam_elev) * hor + np.sin(args.cam_elev) * np.array([0.0, 0.0, 1.0]))
         cam_pos.append(pos)
         cam_quat.append(_look_at_xyzw(pos, target))
@@ -305,7 +326,7 @@ def main():
     with open(meta_path, "w") as f:
         json.dump(
             {
-                "task": args.task, "us_mode": args.us, "us_gain": us_gain, "patients": all_patients,
+                "task": args.task, "us_mode": args.us, "us_gain": us_gain, "us_models": us_models, "patients": all_patients,
                 "fps": rec_fps, "env_fps": env_fps, "record_stride": args.record_stride,
                 "max_steps": max_steps, "cam_w": args.cam_w, "cam_h": args.cam_h,
                 "cam_dist": args.cam_dist, "cam_elev": args.cam_elev,
@@ -322,6 +343,8 @@ def main():
     t_start = time.time()
 
     while ep_id < args.num_episodes:
+        if init_human_state is not None:
+            env.human.write_root_state_to_sim(init_human_state)
         obs, info = env.reset()
         obs, _, _, _, info = env.step(zero_act)
 
@@ -463,9 +486,15 @@ def main():
                 **gt_payload,
             )
             os.replace(tmp_npz, f"{stem}.npz")
+            if args.target_clean_per_patient > 0 and _is_clean(args.task, metrics):
+                clean_per_patient[metrics["patient"]] += 1
             ep_id += 1
 
-        print(f"[rollout] {ep_id}/{args.num_episodes} eps | elapsed {time.time() - t_start:.1f}s | last={metrics}", flush=True)
+        clean_msg = f" | clean={clean_per_patient}" if args.target_clean_per_patient > 0 else ""
+        print(f"[rollout] {ep_id}/{args.num_episodes} eps | elapsed {time.time() - t_start:.1f}s{clean_msg} | last={metrics}", flush=True)
+        if args.target_clean_per_patient > 0 and min(clean_per_patient.values()) >= args.target_clean_per_patient:
+            print(f"[rollout] reached target_clean={args.target_clean_per_patient}: {clean_per_patient}", flush=True)
+            break
 
     env.close()
     app.close()

@@ -190,17 +190,27 @@ def main():
     npz_files = sorted(args.raw_dir.glob("ep_*.npz"))
     assert npz_files, f"No ep_*.npz found in {args.raw_dir}"
 
-    kept, lengths, per_patient = [], [], {}
+    kept_by_pt = {}
     for p in npz_files:
         d = np.load(p, allow_pickle=False)
         m = json.loads(str(d["metrics"]))
         if _passes_filter(task, m, args):
             pt = m.get("patient", "unknown")
-            if args.max_per_patient > 0 and per_patient.get(pt, 0) >= args.max_per_patient:
+            bucket = kept_by_pt.setdefault(pt, [])
+            if args.max_per_patient > 0 and len(bucket) >= args.max_per_patient:
                 continue
-            per_patient[pt] = per_patient.get(pt, 0) + 1
-            kept.append(p)
-            lengths.append(int(len(d["action"])))
+            bucket.append((p, int(len(d["action"]))))
+    # Interleave round-robin across patients so episode indices stay balanced even after filtering
+    pts_sorted = sorted(kept_by_pt)
+    per_patient = {pt: len(kept_by_pt[pt]) for pt in pts_sorted}
+    kept, lengths = [], []
+    max_bucket = max((len(v) for v in kept_by_pt.values()), default=0)
+    for k in range(max_bucket):
+        for pt in pts_sorted:
+            if k < len(kept_by_pt[pt]):
+                p, ln = kept_by_pt[pt][k]
+                kept.append(p)
+                lengths.append(ln)
     assert kept, f"All {len(npz_files)} episodes filtered out!"
     print(
         f"[build] task={task} us={us_mode} gain={total_us_gain} (pre={pre_gain}, post={post_gain}) "
@@ -251,6 +261,7 @@ def main():
         "robot_type": f"sonogym_{task}",
         "sonogym_us_mode": us_mode,
         "sonogym_us_gain": total_us_gain,
+        "sonogym_us_models": meta.get("us_models", []),
         "sonogym_wrist_cam": meta.get("wrist_cam"),
         "sonogym_gt_keys": gt_keys,
         "total_episodes": total_eps,
