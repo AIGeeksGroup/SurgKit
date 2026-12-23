@@ -26,6 +26,28 @@ All recorded datasets on `hai` live under `data_preprocessing/data/` (gitignored
 | `guidance_lb_p5` (Task 1, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/guidance_lb_p5/` | 1,500 → **1,500** (300×5) | 225,000 | 1.7 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_cur_cmd_pose`, `gt_goal_cmd_pose`, `gt_human_to_ee` | `193481`, `195209` |
 | `surgery_lb_p5` (Task 3, LB, `P5`, 4 Pix2Pix) | `data_preprocessing/data/lerobot/surgery_lb_p5/` | 1,720 → **1,500** (300×5) | 315,000 | 2.7 GB | `tpv_camera`, `wrist_camera`, `ultrasound` | `gt_seg_mask`, `gt_traj_state`, `gt_is_safe`, `gt_human_to_tip`, `gt_traj_geom` | `195197`, `195209` |
 
+### Download Prebuilt Datasets (`v0.3-datasets`)
+
+All 4 verified LeRobot v2.1 datasets are hosted on GitHub Releases ([`v0.3-datasets`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.3-datasets); surgery archives are split into 1,500 MiB parts for GitHub's 2 GiB asset limit):
+
+```bash
+mkdir -p _dl_datasets data_preprocessing/data/lerobot
+BASE=https://github.com/AIGeeksGroup/SurgKit/releases/download/v0.3-datasets
+for f in \
+    SHA256SUMS.txt \
+    guidance_mb_p5.tar guidance_lb_p5.tar \
+    surgery_mb_p5.tar.part00 surgery_mb_p5.tar.part01 \
+    surgery_lb_p5.tar.part00 surgery_lb_p5.tar.part01; do
+    curl -fL "$BASE/$f" -o "_dl_datasets/$f"
+done
+(cd _dl_datasets && sha256sum -c SHA256SUMS.txt)
+tar -xf _dl_datasets/guidance_mb_p5.tar -C data_preprocessing/data/lerobot
+tar -xf _dl_datasets/guidance_lb_p5.tar -C data_preprocessing/data/lerobot
+cat _dl_datasets/surgery_mb_p5.tar.part* | tar -xf - -C data_preprocessing/data/lerobot
+cat _dl_datasets/surgery_lb_p5.tar.part* | tar -xf - -C data_preprocessing/data/lerobot
+rm -rf _dl_datasets
+```
+
 ## Pipeline
 
 ### 1. Sync `rollout_sim.py` and Collect Raw Rollouts (AutoDL RTX)

@@ -71,6 +71,26 @@ All recorded datasets are stored under `data_preprocessing/data/`:
   - Task 1 (Navigation, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/guidance_lb_p5/`
   - Task 3 (Surgery, LB, `P5`, 4 Pix2Pix): `data_preprocessing/data/lerobot/surgery_lb_p5/`
 
+All 4 packaged LeRobot v2.1 datasets (~7.4 GiB total) are published on GitHub Releases ([`v0.3-datasets`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.3-datasets)):
+
+```bash
+mkdir -p _dl_datasets data_preprocessing/data/lerobot
+BASE=https://github.com/AIGeeksGroup/SurgKit/releases/download/v0.3-datasets
+for f in \
+    SHA256SUMS.txt \
+    guidance_mb_p5.tar guidance_lb_p5.tar \
+    surgery_mb_p5.tar.part00 surgery_mb_p5.tar.part01 \
+    surgery_lb_p5.tar.part00 surgery_lb_p5.tar.part01; do
+    curl -fL "$BASE/$f" -o "_dl_datasets/$f"
+done
+(cd _dl_datasets && sha256sum -c SHA256SUMS.txt)
+tar -xf _dl_datasets/guidance_mb_p5.tar -C data_preprocessing/data/lerobot
+tar -xf _dl_datasets/guidance_lb_p5.tar -C data_preprocessing/data/lerobot
+cat _dl_datasets/surgery_mb_p5.tar.part* | tar -xf - -C data_preprocessing/data/lerobot
+cat _dl_datasets/surgery_lb_p5.tar.part* | tar -xf - -C data_preprocessing/data/lerobot
+rm -rf _dl_datasets
+```
+
 ## Pretrained Baseline Checkpoints
 
 Official SonoGym-aligned **MB-P5** and **LB-P5** ACT and Diffusion Policy checkpoints (all 8 files matching `paper/MICCAI-2027-main.tex` Tables 1 & 2) are published on GitHub Releases ([`v0.2-baselines`](https://github.com/AIGeeksGroup/SurgKit/releases/tag/v0.2-baselines)):
